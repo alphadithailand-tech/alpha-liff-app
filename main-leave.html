@@ -1,473 +1,358 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title id="txt-title">ระบบการลาหยุดของพนักงาน</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Prompt -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- LINE LIFF SDK -->
-    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        line: {
-                            DEFAULT: '#06C755',
-                            dark: '#00B900',
-                            light: '#E6F9ED',
-                            hover: '#05b34c'
-                        },
-                        brand: {
-                            DEFAULT: '#0056D2',
-                            dark: '#003DA5',
-                            light: '#EBF3FE',
-                            accent: '#1E6EEB',
-                            hover: '#0047AD'
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Prompt', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Prompt', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-        }
-        /* รูปพื้นหลัง Profile จาก Google Drive (ไม่มีฟิลเตอร์ทับ) */
-        .custom-bg-header {
-            background-image: url('https://lh3.googleusercontent.com/d/1tz1pXJinc7G0pVo3GHDnq6ZKKtrw7tq5');
-            background-size: cover;
-            background-position: center;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeIn 0.25s ease-out forwards;
-        }
-        ::-webkit-scrollbar {
-            width: 4px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
-            border-radius: 4px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="txt-title">ระบบการลาหยุดของพนักงาน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="common.js"></script>
+  <style>
+    body, button, input, select, textarea {
+      font-family: 'Google Sans', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero-pattern {
+      background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .shimmer-btn { position: relative; overflow: hidden; }
+    .shimmer-btn::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 3.5s infinite;
+    }
+    @keyframes shimmer {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
+    }
+    .card-press { transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease; }
+    .card-press:active { transform: scale(0.97); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+  </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex justify-center items-start sm:items-center p-0 sm:p-4">
 
-    <!-- Container simulating Mobile Device Window -->
-    <div class="w-full max-w-md bg-slate-50 min-h-screen sm:min-h-[844px] sm:max-h-[900px] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative border border-slate-200">
-        
-        <!-- MAIN VIEW: MENU HUB -->
-        <div id="view-main-menu" class="flex-1 overflow-y-auto pb-6 animate-fade-in">
-            <!-- Header Profile Section -->
-            <div class="custom-bg-header text-white px-5 pt-4 pb-8 rounded-b-3xl shadow-lg relative overflow-hidden">
+  <div class="w-full max-w-md bg-[#F4F7FB] min-h-screen sm:min-h-[844px] sm:rounded-[32px] shadow-2xl flex flex-col overflow-hidden relative border border-slate-200/80">
 
-                <!-- Language Switcher Bar (เพิ่มปุ่มสลับภาษาด้านบนสุด) -->
-                <div class="flex justify-end mb-3">
-                    <div class="inline-flex bg-black/40 backdrop-blur-md rounded-full p-1 border border-white/20">
-                        <button id="lang-th-btn" onclick="switchLanguage('th')" class="px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">
-                            TH
-                        </button>
-                        <button id="lang-jp-btn" onclick="switchLanguage('jp')" class="px-2.5 py-0.5 rounded-full text-xs font-medium transition-all text-white hover:text-white/80">
-                            日本語
-                        </button>
-                    </div>
-                </div>
+    <div class="flex-1 overflow-y-auto pb-6 animate-fade-in">
+      <!-- Aurora Hero Header -->
+      <div class="bg-gradient-to-br from-[#06142E] via-[#0A2A66] to-[#0056D2] text-white px-5 pt-4 pb-6 rounded-b-[32px] shadow-xl relative overflow-hidden">
+        <div class="absolute inset-0 hero-pattern opacity-60 pointer-events-none"></div>
+        <div class="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-10 -left-10 w-36 h-36 rounded-full bg-indigo-500/25 blur-2xl pointer-events-none"></div>
 
-                <!-- Company Branding Banner -->
-                <div class="flex items-center justify-between mb-4">
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-black/40 text-white border border-white/20 backdrop-blur-sm">
-                        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 mr-1.5 animate-pulse"></span>
-                        ALPHA D.I. THAILAND
-                    </span>
-                    <span class="text-xs text-white bg-black/40 px-2 py-0.5 rounded-full backdrop-blur-sm"><span id="txt-emp-id-label">รหัสพนักงาน</span>: <strong id="emp-id" class="text-white">กำลังโหลด...</strong></span>
-                </div>
-
-                <!-- Profile Info Card -->
-                <div class="flex items-center space-x-4">
-                    <div class="relative">
-                        <img id="user-avatar" src="https://via.placeholder.com/150" 
-                             alt="User Avatar" 
-                             class="w-16 h-16 rounded-full object-cover border-2 border-white/80 shadow-md">
-                        <span id="user-status-dot" class="absolute bottom-0 right-0 w-4 h-4 bg-slate-400 border-2 border-slate-900 rounded-full" title="Status"></span>
-                    </div>
-                    <div class="flex-1">
-                        <h2 id="emp-name" class="text-lg font-bold text-white tracking-tight flex items-center gap-1.5 drop-shadow">
-                            กำลังโหลดชื่อ...
-                        </h2>
-                        <p class="text-xs text-white drop-shadow"><span id="txt-position-label">ตำแหน่ง</span>: <span id="emp-position">กำลังโหลด...</span></p>
-                        <p class="text-xs text-white drop-shadow"><span id="txt-dept-label">แผนก</span>: <span id="emp-department">กำลังโหลด...</span></p>
-                    </div>
-                </div>
-
-                <!-- Quick Balance Summary Bar (ปรับขนาดตัวเลขเพิ่มเป็น 2 เท่า) -->
-                <div class="mt-5 grid grid-cols-3 gap-2 pt-4 border-t border-white/20 text-center">
-                    <div class="bg-black/30 backdrop-blur-sm rounded-xl p-2.5 border border-white/10">
-                        <p id="txt-quota-al" class="text-[15px] text-blue-200">สิทธิพักร้อน</p>
-                        <p class="text-3xl font-bold text-cyan-300 leading-tight mt-1"><span id="quota-al">-</span></p>
-                        <span id="txt-day-unit-1" class="text-[15px] font-normal text-blue-100">วัน</span>
-                    </div>
-                    <div class="bg-black/30 backdrop-blur-sm rounded-xl p-2.5 border border-white/10">
-                        <p id="txt-quota-pl" class="text-[15px] text-blue-200">สิทธิลากิจ</p>
-                        <p class="text-3xl font-bold text-amber-300 leading-tight mt-1"><span id="quota-pl">-</span></p>
-                        <span id="txt-day-unit-2" class="text-[15px] font-normal text-blue-100">วัน</span>
-                    </div>
-                    <div class="bg-black/30 backdrop-blur-sm rounded-xl p-2.5 border border-white/10">
-                        <p id="txt-quota-sl" class="text-[15px] text-blue-200">สิทธิลาป่วย</p>
-                        <p class="text-3xl font-bold text-emerald-300 leading-tight mt-1"><span id="quota-sl">-</span></p>
-                        <span id="txt-day-unit-3" class="text-[15px] font-normal text-blue-100">วัน</span>
-                    </div>
-                </div>
+        <div class="relative z-10">
+          <!-- Brand Pill + Language Switcher -->
+          <div class="flex items-center justify-between mb-4">
+            <div class="inline-flex items-center gap-2 pr-3 pl-1 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20">
+              <span id="brand-logo"></span>
+              <span class="text-xs font-bold tracking-wide">ALPHA D.I. THAILAND</span>
             </div>
+            <button id="lang-cycle-btn" onclick="cycleLanguage()" class="card-press px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs font-bold">
+              TH ▾
+            </button>
+          </div>
 
-            <!-- Main Menu Buttons Grid -->
-            <div class="px-5 mt-6">
-                <div class="flex items-center justify-between mb-3 px-1">
-                    <h3 id="txt-main-menu-title" class="text-sm font-semibold text-slate-700 uppercase tracking-wider">เมนูรายการ (MAIN MENU)</h3>
-                    <span id="txt-select-action" class="text-xs text-slate-400">เลือกทำรายการ</span>
-                </div>
-
-                <div class="grid grid-cols-1 gap-3">
-                    
-                    <!-- BUTTON 1: ยื่นใบลา -->
-                    <button onclick="goToLeaveTerms()" 
-                            class="group relative overflow-hidden bg-gradient-to-r from-brand to-brand-accent text-white rounded-2xl p-4 shadow-md shadow-brand/25 hover:shadow-lg hover:shadow-brand/35 transition-all active:scale-[0.98] text-left border border-blue-400/40">
-                        <div class="absolute right-0 top-0 bottom-0 w-24 bg-white/10 skew-x-12 translate-x-8 group-hover:translate-x-4 transition-transform"></div>
-                        <div class="flex items-center space-x-4">
-                            <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 shadow-inner">
-                                <i class="fa-solid fa-file-circle-plus text-2xl" style="color: #FDC12A;"></i>
-                            </div>
-                            <div class="flex-1">
-                                <div class="flex items-center gap-2">
-                                    <h4 id="txt-btn-1-title" class="font-bold text-base text-white">1. ยื่นใบลา</h4>
-                                    <span id="txt-btn-1-badge" class="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full font-light">ทำรายการ</span>
-                                </div>
-                                <p id="txt-btn-1-desc" class="text-xs text-blue-100 font-light mt-0.5">กรอกแบบฟอร์มขออนุมัติลาหยุดงาน และเงื่อนไขต่างๆ</p>
-                            </div>
-                            <div class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:translate-x-1 transition-transform">
-                                <i class="fa-solid fa-chevron-right text-sm"></i>
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- BUTTON 2: ตรวจสอบสิทธิการลาคงเหลือ -->
-                    <button onclick="goToLeaveSum()" 
-                            class="group bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-brand hover:shadow-md transition-all active:scale-[0.98] text-left">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 transition-colors">
-                                <i class="fa-solid fa-chart-pie text-xl" style="color: #FDC12A;"></i>
-                            </div>
-                            <div class="flex-1">
-                                <h4 id="txt-btn-2-title" class="font-bold text-slate-800 text-sm group-hover:text-brand transition-colors">2. ตรวจสอบสิทธิการลาคงเหลือ</h4>
-                                <p id="txt-btn-2-desc" class="text-xs text-slate-500 font-light mt-0.5">เช็กโควตาลาประเภทต่างๆที่คงเหลือ</p>
-                            </div>
-                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center group-hover:text-brand group-hover:bg-brand/10 group-hover:translate-x-1 transition-all">
-                                <i class="fa-solid fa-chevron-right text-sm"></i>
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- BUTTON 3: ตรวจสอบประวัติการลาย้อนหลัง -->
-                    <button onclick="goToLeaveHistory()" 
-                            class="group bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-brand hover:shadow-md transition-all active:scale-[0.98] text-left">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 transition-colors">
-                                <i class="fa-solid fa-clock-rotate-left text-xl" style="color: #FDC12A;"></i>
-                            </div>
-                            <div class="flex-1">
-                                <h4 id="txt-btn-3-title" class="font-bold text-slate-800 text-sm group-hover:text-brand transition-colors">3. ตรวจสอบประวัติการลาย้อนหลัง</h4>
-                                <p id="txt-btn-3-desc" class="text-xs text-slate-500 font-light mt-0.5">ดูสถานะอนุมัติ รายการลาย้อนหลัง การส่งหลักฐานย้อนหลัง</p>
-                            </div>
-                            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center group-hover:text-brand group-hover:bg-brand/10 group-hover:translate-x-1 transition-all">
-                                <i class="fa-solid fa-chevron-right text-sm"></i>
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- BUTTON 4: กลับสู่เมนูหลัก -->
-                    <button onclick="goToMainHub()" 
-                            class="group bg-slate-900 text-white rounded-2xl p-4 shadow-sm hover:bg-slate-800 transition-all active:scale-[0.98] text-left border border-slate-800">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center shrink-0 transition-colors">
-                                <i class="fa-solid fa-right-from-bracket text-xl" style="color: #FDC12A;"></i>
-                            </div>
-                            <div class="flex-1">
-                                <h4 id="txt-btn-4-title" class="font-bold text-slate-100 text-sm">4. กลับสู่เมนูหลัก</h4>
-                                <p id="txt-btn-4-desc" class="text-xs text-slate-400 font-light mt-0.5">ย้อนกลับไปเมนูหลักของระบบ AIO-HR</p>
-                            </div>
-                            <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center group-hover:text-white transition-colors">
-                                <i class="fa-solid fa-xmark text-sm"></i>
-                            </div>
-                        </div>
-                    </button>
-
-                </div>
+          <!-- Profile Card -->
+          <div class="flex items-center gap-3.5">
+            <div class="relative shrink-0">
+              <img id="user-avatar" src="https://via.placeholder.com/150" alt="User Avatar" class="w-16 h-16 rounded-2xl object-cover border-2 border-white/80 shadow-lg bg-slate-800">
+              <span id="user-status-dot" class="absolute -bottom-1 -right-1 w-4 h-4 bg-slate-400 border-2 border-[#0A2A66] rounded-full" title="Status"></span>
             </div>
-
-            <!-- HR Info Box Footer -->
-            <div class="px-5 mt-6">
-                <div class="bg-blue-50/70 rounded-2xl p-3.5 border border-blue-200/60 flex items-start space-x-3">
-                    <i class="fa-solid fa-circle-info text-brand text-lg mt-0.5"></i>
-                    <div id="txt-hr-advice" class="text-xs text-blue-900 leading-relaxed">
-                        <strong class="font-semibold block mb-0.5">คำแนะนำจากฝ่ายบุคคล (HR)</strong>
-                        การยื่นใบลาล่วงหน้าต้องดำเนินการอย่างน้อย 3 วันทำการ เพื่อให้ต้นสังกัดสามารถวางแผนงานได้อย่างถูกต้อง
-                    </div>
-                </div>
+            <div class="min-w-0 flex-1">
+              <h2 id="emp-name" class="text-lg font-bold text-white tracking-tight truncate">กำลังโหลดชื่อ...</h2>
+              <p class="text-xs text-blue-100/95 truncate">
+                <span id="txt-position-label">ตำแหน่ง</span>: <span id="emp-position">-</span> • <span id="txt-dept-label">แผนก</span>: <span id="emp-department">-</span>
+              </p>
+              <p class="text-xs text-cyan-200 mt-0.5">
+                <span id="txt-emp-id-label">รหัสพนักงาน</span>: <strong id="emp-id" class="text-white">กำลังโหลด...</strong>
+              </p>
             </div>
+          </div>
+
+          <!-- Glass Quota Summary Cards -->
+          <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-white/15 text-center">
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/20 shadow-inner">
+              <p id="txt-quota-al" class="text-xs font-semibold text-blue-100">สิทธิพักร้อน</p>
+              <p class="text-3xl font-extrabold text-cyan-300 leading-tight my-0.5 drop-shadow"><span id="quota-al">-</span></p>
+              <span id="txt-day-unit-1" class="text-xs text-blue-100/90">วัน</span>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/20 shadow-inner">
+              <p id="txt-quota-pl" class="text-xs font-semibold text-blue-100">สิทธิลากิจ</p>
+              <p class="text-3xl font-extrabold text-amber-300 leading-tight my-0.5 drop-shadow"><span id="quota-pl">-</span></p>
+              <span id="txt-day-unit-2" class="text-xs text-blue-100/90">วัน</span>
+            </div>
+            <div class="bg-white/10 backdrop-blur-md rounded-2xl p-2.5 border border-white/20 shadow-inner">
+              <p id="txt-quota-sl" class="text-xs font-semibold text-blue-100">สิทธิลาป่วย</p>
+              <p class="text-3xl font-extrabold text-emerald-300 leading-tight my-0.5 drop-shadow"><span id="quota-sl">-</span></p>
+              <span id="txt-day-unit-3" class="text-xs text-blue-100/90">วัน</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Menu Action Cards -->
+      <div class="px-4 mt-5 space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 id="txt-main-menu-title" class="text-xs font-bold text-slate-500 uppercase tracking-wider">เมนูรายการ (MAIN MENU)</h3>
+          <span id="txt-select-action" class="text-xs text-slate-400">เลือกทำรายการ</span>
         </div>
 
-        <!-- Custom Toast Notification Modal -->
-        <div id="toast-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden animate-fade-in">
-            <div class="bg-white rounded-2xl p-6 max-w-xs w-full shadow-2xl text-center space-y-3">
-                <div id="toast-icon" class="w-12 h-12 rounded-full bg-blue-100 text-brand flex items-center justify-center mx-auto text-xl">
-                    <i class="fa-solid fa-screwdriver-wrench"></i>
-                </div>
-                <h3 id="toast-title" class="font-bold text-slate-800 text-base">กำลังพัฒนา</h3>
-                <p id="toast-message" class="text-xs text-slate-500 leading-relaxed">ระบบส่วนนี้อยู่ระหว่างการพัฒนา</p>
-                <button onclick="closeToast()" id="txt-toast-btn" class="w-full bg-brand text-white font-medium py-2.5 rounded-xl text-xs hover:bg-brand-hover">
-                    ตกลง
-                </button>
-            </div>
-        </div>
+        <!-- 1. Submit Leave -->
+        <button onclick="goToLeaveTerms()" class="card-press shimmer-btn w-full text-left bg-gradient-to-r from-[#0056D2] via-[#1366E0] to-[#2575FC] text-white rounded-3xl p-4 shadow-[0_10px_25px_-6px_rgba(0,86,210,0.45)] flex items-center gap-3.5 border border-blue-400/30">
+          <div id="icon-m1" class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="txt-btn-1-title" class="text-base font-bold">1. ยื่นใบลา</div>
+            <div id="txt-btn-1-desc" class="text-xs text-blue-100 mt-0.5 truncate">กรอกแบบฟอร์มขออนุมัติลาหยุดงาน และเงื่อนไขต่างๆ</div>
+          </div>
+          <svg class="w-4 h-4 text-white/90 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
 
+        <!-- 2. Leave Quota Balance -->
+        <button onclick="goToLeaveSum()" class="card-press w-full text-left bg-white border border-slate-200/80 rounded-3xl p-4 shadow-xs hover:border-blue-400 flex items-center gap-3.5">
+          <div id="icon-m2" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100 text-[#0056D2] flex items-center justify-center shrink-0 border border-blue-200/50"></div>
+          <div class="flex-1 min-w-0">
+            <div id="txt-btn-2-title" class="text-base font-bold text-slate-800">2. ตรวจสอบสิทธิการลาคงเหลือ</div>
+            <div id="txt-btn-2-desc" class="text-xs text-slate-500 mt-0.5 truncate">เช็กโควตาลาประเภทต่างๆ ที่คงเหลือ</div>
+          </div>
+          <span class="chev-slot"></span>
+        </button>
+
+        <!-- 3. Leave History -->
+        <button onclick="goToLeaveHistory()" class="card-press w-full text-left bg-white border border-slate-200/80 rounded-3xl p-4 shadow-xs hover:border-blue-400 flex items-center gap-3.5">
+          <div id="icon-m3" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-100 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200/50"></div>
+          <div class="flex-1 min-w-0">
+            <div id="txt-btn-3-title" class="text-base font-bold text-slate-800">3. ตรวจสอบประวัติการลาย้อนหลัง</div>
+            <div id="txt-btn-3-desc" class="text-xs text-slate-500 mt-0.5 truncate">ดูสถานะอนุมัติ และส่งหลักฐานย้อนหลัง</div>
+          </div>
+          <span class="chev-slot"></span>
+        </button>
+
+        <!-- 4. Back to Main Hub -->
+        <button onclick="goToMainHub()" class="card-press w-full text-left bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-3xl p-4 shadow-md flex items-center gap-3.5">
+          <div id="icon-m4" class="w-11 h-11 rounded-2xl bg-white/10 text-amber-400 flex items-center justify-center shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div id="txt-btn-4-title" class="text-base font-bold">4. กลับสู่เมนูหลัก</div>
+            <div id="txt-btn-4-desc" class="text-xs text-slate-400 mt-0.5 truncate">ย้อนกลับไปเมนูหลักของระบบ AIO-HR</div>
+          </div>
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+
+        <!-- HR Advice -->
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50/70 border border-blue-200/70 rounded-2xl p-4 flex items-start gap-3">
+          <div id="icon-hr" class="text-blue-600 mt-0.5 shrink-0"></div>
+          <div id="txt-hr-advice" class="text-xs text-blue-950 leading-relaxed">
+            <strong class="block text-sm font-bold mb-0.5">คำแนะนำจากฝ่ายบุคคล (HR)</strong>
+            การยื่นใบลาล่วงหน้าต้องดำเนินการอย่างน้อย 3 วันทำการ เพื่อให้ต้นสังกัดสามารถวางแผนงานได้อย่างถูกต้อง
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Interactive JavaScript -->
-    <script>
-        const LIFF_ID = "2012053598-ClINT0ab";
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwo4qrNh69G-Pz1fvTcpBIkQesKSXyEqDiGwVYpVubWYTNEvgWrECBTE1qy5LerjgzvEg/exec"; 
+  <script>
+    const translations = {
+      th: {
+        title: "ระบบการลาหยุดของพนักงาน",
+        empIdLabel: "รหัสพนักงาน",
+        positionLabel: "ตำแหน่ง",
+        deptLabel: "แผนก",
+        quotaAl: "สิทธิพักร้อน",
+        quotaPl: "สิทธิลากิจ",
+        quotaSl: "สิทธิลาป่วย",
+        dayUnit: "วัน",
+        mainMenuTitle: "เมนูรายการ (MAIN MENU)",
+        selectAction: "เลือกทำรายการ",
+        btn1Title: "1. ยื่นใบลา",
+        btn1Desc: "กรอกแบบฟอร์มขออนุมัติลาหยุดงาน และเงื่อนไขต่างๆ",
+        btn2Title: "2. ตรวจสอบสิทธิการลาคงเหลือ",
+        btn2Desc: "เช็กโควตาลาประเภทต่างๆ ที่คงเหลือ",
+        btn3Title: "3. ตรวจสอบประวัติการลาย้อนหลัง",
+        btn3Desc: "ดูสถานะอนุมัติ และส่งหลักฐานย้อนหลัง",
+        btn4Title: "4. กลับสู่เมนูหลัก",
+        btn4Desc: "ย้อนกลับไปเมนูหลักของระบบ AIO-HR",
+        hrAdviceTitle: "คำแนะนำจากฝ่ายบุคคล (HR)",
+        hrAdviceText: "การยื่นใบลาล่วงหน้าต้องดำเนินการอย่างน้อย 3 วันทำการ เพื่อให้ต้นสังกัดสามารถวางแผนงานได้อย่างถูกต้อง"
+      },
+      en: {
+        title: "Employee Leave System",
+        empIdLabel: "Emp ID",
+        positionLabel: "Position",
+        deptLabel: "Dept",
+        quotaAl: "Annual Leave",
+        quotaPl: "Personal Leave",
+        quotaSl: "Sick Leave",
+        dayUnit: "Days",
+        mainMenuTitle: "MAIN MENU",
+        selectAction: "Select an action",
+        btn1Title: "1. Submit Leave Request",
+        btn1Desc: "Read policy and fill out the leave request form",
+        btn2Title: "2. Check Leave Balance",
+        btn2Desc: "View remaining quota for all 11 leave types",
+        btn3Title: "3. Leave History",
+        btn3Desc: "Check approval status & upload late documents",
+        btn4Title: "4. Back to Main Menu",
+        btn4Desc: "Return to AIO-HR main portal",
+        hrAdviceTitle: "HR Guidelines",
+        hrAdviceText: "Please submit leave requests at least 3 working days in advance so your team can plan accordingly."
+      },
+      jp: {
+        title: "従業員休暇申請システム",
+        empIdLabel: "社員ID",
+        positionLabel: "役職",
+        deptLabel: "部署",
+        quotaAl: "有給休暇残日数",
+        quotaPl: "私用休暇残日数",
+        quotaSl: "病気休暇残日数",
+        dayUnit: "日",
+        mainMenuTitle: "メインメニュー (MAIN MENU)",
+        selectAction: "操作を選択",
+        btn1Title: "1. 休暇申請",
+        btn1Desc: "休暇申請フォームおよび条件の入力を行います",
+        btn2Title: "2. 休暇残日数確認",
+        btn2Desc: "各種休暇の残余クオータを確認します",
+        btn3Title: "3. 休暇履歴確認",
+        btn3Desc: "承認ステータスや過去の休暇履歴を確認します",
+        btn4Title: "4. メインメニューに戻る",
+        btn4Desc: "AIO-HRシステムのメインメニューに戻ります",
+        hrAdviceTitle: "人事部からのご案内 (HR)",
+        hrAdviceText: "業務計画に支障をきたさないよう、休暇申請は少なくとも3営業日前までに手続きを行ってください。"
+      }
+    };
 
-        // คำแปลภาษาไทยและญี่ปุ่น
-        const translations = {
-            th: {
-                title: "ระบบการลาหยุดของพนักงาน",
-                empIdLabel: "รหัสพนักงาน",
-                positionLabel: "ตำแหน่ง",
-                deptLabel: "แผนก",
-                quotaAl: "สิทธิพักร้อน",
-                quotaPl: "สิทธิลากิจ",
-                quotaSl: "สิทธิลาป่วย",
-                dayUnit: "วัน",
-                mainMenuTitle: "เมนูรายการ (MAIN MENU)",
-                selectAction: "เลือกทำรายการ",
-                btn1Title: "1. ยื่นใบลา",
-                btn1Badge: "ทำรายการ",
-                btn1Desc: "กรอกแบบฟอร์มขออนุมัติลาหยุดงาน และเงื่อนไขต่างๆ",
-                btn2Title: "2. ตรวจสอบสิทธิการลาคงเหลือ",
-                btn2Desc: "เช็กโควตาลาประเภทต่างๆที่คงเหลือ",
-                btn3Title: "3. ตรวจสอบประวัติการลาย้อนหลัง",
-                btn3Desc: "ดูสถานะอนุมัติ รายการลาย้อนหลัง การส่งหลักฐานย้อนหลัง",
-                btn4Title: "4. กลับสู่เมนูหลัก",
-                btn4Desc: "ย้อนกลับไปเมนูหลักของระบบ AIO-HR",
-                hrAdviceTitle: "คำแนะนำจากฝ่ายบุคคล (HR)",
-                hrAdviceText: "การยื่นใบลาล่วงหน้าต้องดำเนินการอย่างน้อย 3 วันทำการ เพื่อให้ต้นสังกัดสามารถวางแผนงานได้อย่างถูกต้อง",
-                toastTitle: "กำลังพัฒนา",
-                toastMsg: "ระบบส่วนนี้อยู่ระหว่างการพัฒนา ขออภัยในความไม่สะดวกค่ะ",
-                toastBtn: "ตกลง"
-            },
-            jp: {
-                title: "従業員休暇申請システム",
-                empIdLabel: "社員ID",
-                positionLabel: "役職",
-                deptLabel: "部署",
-                quotaAl: "有給休暇残日数",
-                quotaPl: "私用休暇残日数",
-                quotaSl: "病気休暇残日数",
-                dayUnit: "日",
-                mainMenuTitle: "メインメニュー (MAIN MENU)",
-                selectAction: "操作を選択",
-                btn1Title: "1. 休暇申請",
-                btn1Badge: "申請",
-                btn1Desc: "休暇申請フォームおよび条件の入力を行います",
-                btn2Title: "2. 休暇残日数確認",
-                btn2Desc: "各種休暇の残余クオータを確認します",
-                btn3Title: "3. 休暇履歴確認",
-                btn3Desc: "承認ステータスや過去の休暇履歴を確認します",
-                btn4Title: "4. メインメニューに戻る",
-                btn4Desc: "AIO-HRシステムのメインメニューに戻ります",
-                hrAdviceTitle: "人事部からのご案内 (HR)",
-                hrAdviceText: "業務計画に支障をきたさないよう、休暇申請は少なくとも3営業日前までに手続きを行ってください。",
-                toastTitle: "開発中",
-                toastMsg: "この機能は現在開発中です。ご不便をおかけして申し訳ありません。",
-                toastBtn: "確認"
-            }
-        };
+    let currentLang = getSavedLang();
 
-        let currentLang = 'th';
+    function applyLanguage(lang) {
+      currentLang = lang;
+      setSavedLang(lang);
+      document.getElementById('lang-cycle-btn').innerText = `${lang.toUpperCase()} ▾`;
 
-        function switchLanguage(lang) {
-            currentLang = lang;
-            const thBtn = document.getElementById('lang-th-btn');
-            const jpBtn = document.getElementById('lang-jp-btn');
+      const t = translations[lang];
+      document.getElementById('txt-title').innerText = t.title;
+      document.title = t.title;
+      document.getElementById('txt-emp-id-label').innerText = t.empIdLabel;
+      document.getElementById('txt-position-label').innerText = t.positionLabel;
+      document.getElementById('txt-dept-label').innerText = t.deptLabel;
+      document.getElementById('txt-quota-al').innerText = t.quotaAl;
+      document.getElementById('txt-quota-pl').innerText = t.quotaPl;
+      document.getElementById('txt-quota-sl').innerText = t.quotaSl;
 
-            if (lang === 'th') {
-                thBtn.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm";
-                jpBtn.className = "px-2.5 py-0.5 rounded-full text-xs font-medium transition-all text-white hover:text-white/80";
-            } else {
-                jpBtn.className = "px-2.5 py-0.5 rounded-full text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm";
-                thBtn.className = "px-2.5 py-0.5 rounded-full text-xs font-medium transition-all text-white hover:text-white/80";
-            }
+      document.getElementById('txt-day-unit-1').innerText = t.dayUnit;
+      document.getElementById('txt-day-unit-2').innerText = t.dayUnit;
+      document.getElementById('txt-day-unit-3').innerText = t.dayUnit;
 
-            const t = translations[lang];
-            document.getElementById('txt-title').innerText = t.title;
-            document.getElementById('txt-emp-id-label').innerText = t.empIdLabel;
-            document.getElementById('txt-position-label').innerText = t.positionLabel;
-            document.getElementById('txt-dept-label').innerText = t.deptLabel;
-            document.getElementById('txt-quota-al').innerText = t.quotaAl;
-            document.getElementById('txt-quota-pl').innerText = t.quotaPl; // แก้เป็น quotaPl (แอลเล็ก)
-            document.getElementById('txt-quota-sl').innerText = t.quotaSl; // แก้เป็น quotaSl (แอลเล็ก)
-            
-            document.getElementById('txt-day-unit-1').innerText = t.dayUnit;
-            document.getElementById('txt-day-unit-2').innerText = t.dayUnit;
-            document.getElementById('txt-day-unit-3').innerText = t.dayUnit;
+      document.getElementById('txt-main-menu-title').innerText = t.mainMenuTitle;
+      document.getElementById('txt-select-action').innerText = t.selectAction;
 
-            document.getElementById('txt-main-menu-title').innerText = t.mainMenuTitle;
-            document.getElementById('txt-select-action').innerText = t.selectAction;
+      document.getElementById('txt-btn-1-title').innerText = t.btn1Title;
+      document.getElementById('txt-btn-1-desc').innerText = t.btn1Desc;
+      document.getElementById('txt-btn-2-title').innerText = t.btn2Title;
+      document.getElementById('txt-btn-2-desc').innerText = t.btn2Desc;
+      document.getElementById('txt-btn-3-title').innerText = t.btn3Title;
+      document.getElementById('txt-btn-3-desc').innerText = t.btn3Desc;
+      document.getElementById('txt-btn-4-title').innerText = t.btn4Title;
+      document.getElementById('txt-btn-4-desc').innerText = t.btn4Desc;
 
-            document.getElementById('txt-btn-1-title').innerText = t.btn1Title;
-            document.getElementById('txt-btn-1-badge').innerText = t.btn1Badge;
-            document.getElementById('txt-btn-1-desc').innerText = t.btn1Desc;
+      document.getElementById('txt-hr-advice').innerHTML = `<strong class="block text-sm font-bold mb-0.5">${t.hrAdviceTitle}</strong>${t.hrAdviceText}`;
+    }
 
-            document.getElementById('txt-btn-2-title').innerText = t.btn2Title;
-            document.getElementById('txt-btn-2-desc').innerText = t.btn2Desc;
+    function cycleLanguage() {
+      const order = ['th', 'en', 'jp'];
+      const next = order[(order.indexOf(currentLang) + 1) % 3];
+      applyLanguage(next);
+    }
 
-            document.getElementById('txt-btn-3-title').innerText = t.btn3Title;
-            document.getElementById('txt-btn-3-desc').innerText = t.btn3Desc;
+    window.onload = function() {
+      document.getElementById('brand-logo').innerHTML = renderCompanyLogoBadge('w-7 h-7', 'rounded-full');
+      document.getElementById('icon-m1').innerHTML = UI_ICONS.calendar;
+      document.getElementById('icon-m2').innerHTML = UI_ICONS.chart;
+      document.getElementById('icon-m3').innerHTML = UI_ICONS.history;
+      document.getElementById('icon-m4').innerHTML = UI_ICONS.home;
+      document.getElementById('icon-hr').innerHTML = UI_ICONS.info;
+      document.querySelectorAll('.chev-slot').forEach(el => el.innerHTML = UI_ICONS.chevron);
 
-            document.getElementById('txt-btn-4-title').innerText = t.btn4Title;
-            document.getElementById('txt-btn-4-desc').innerText = t.btn4Desc;
+      applyLanguage(currentLang);
+      initLiff();
+    };
 
-            document.getElementById('txt-hr-advice').innerHTML = `<strong class="font-semibold block mb-0.5">${t.hrAdviceTitle}</strong>${t.hrAdviceText}`;
-            document.getElementById('txt-toast-btn').innerText = t.toastBtn;
+    function initLiff() {
+      liff.init({ liffId: ALPHA_CONFIG.LIFF_ID })
+        .then(() => {
+          if (!liff.isLoggedIn()) {
+            liff.login();
+          } else {
+            fetchUserData();
+          }
+        })
+        .catch(err => {
+          console.error("LIFF Init Error:", err);
+          fetchUserData();
+        });
+    }
+
+    async function fetchUserData() {
+      try {
+        let userId = ALPHA_CONFIG.FALLBACK_USER_ID;
+        let pictureUrl = "";
+
+        if (liff.isLoggedIn()) {
+          const profile = await liff.getProfile();
+          userId = profile.userId;
+          pictureUrl = profile.pictureUrl;
         }
 
-        window.onload = function() {
-            initLiff();
-        };
-
-        function initLiff() {
-            liff.init({ liffId: LIFF_ID })
-                .then(() => {
-                    if (!liff.isLoggedIn()) {
-                        liff.login();
-                    } else {
-                        fetchUserData();
-                    }
-                })
-                .catch(err => {
-                    console.error("LIFF Init Error:", err);
-                    fetchUserData();
-                });
+        if (pictureUrl) {
+          document.getElementById('user-avatar').src = pictureUrl;
         }
 
-        async function fetchUserData() {
-            try {
-                let userId = "";
-                let pictureUrl = "";
+        const response = await fetch(`${ALPHA_CONFIG.WEB_APP_URL}?action=getUserProfile&userId=${encodeURIComponent(userId)}`);
+        const res = await response.json();
 
-                if (liff.isLoggedIn()) {
-                    const profile = await liff.getProfile();
-                    userId = profile.userId;
-                    pictureUrl = profile.pictureUrl;
-                } else {
-                    userId = "U0123456789abcdef..."; 
-                }
+        if (res.status === 'success') {
+          const data = res.data;
+          document.getElementById('emp-id').innerText = data.empId || '-';
+          document.getElementById('emp-name').innerHTML = `${data.name} <span class="inline-flex w-4 h-4 rounded-full bg-cyan-400/25 text-cyan-300 items-center justify-center align-middle ml-1">${UI_ICONS.check}</span>`;
+          document.getElementById('emp-position').innerText = data.position || '-';
+          document.getElementById('emp-department').innerText = data.department || '-';
 
-                if (pictureUrl) {
-                    document.getElementById('user-avatar').src = pictureUrl;
-                }
+          document.getElementById('quota-al').innerText = data.quotaAL !== undefined ? data.quotaAL : '-';
+          document.getElementById('quota-pl').innerText = data.quotaPL !== undefined ? data.quotaPL : '-';
+          document.getElementById('quota-sl').innerText = data.quotaSL !== undefined ? data.quotaSL : '-';
 
-                const response = await fetch(`${WEB_APP_URL}?action=getUserProfile&userId=${userId}`);
-                const res = await response.json();
-
-                if (res.status === 'success') {
-                    const data = res.data;
-                    document.getElementById('emp-id').innerText = data.empId || '-';
-                    document.getElementById('emp-name').innerHTML = `${data.name} <i class="fa-solid fa-circle-check text-cyan-400 text-xs"></i>`;
-                    document.getElementById('emp-position').innerText = data.position || '-';
-                    document.getElementById('emp-department').innerText = data.department || '-';
-
-                    document.getElementById('quota-al').innerText = data.quotaAL !== undefined ? data.quotaAL : '-';
-                    document.getElementById('quota-pl').innerText = data.quotaPL !== undefined ? data.quotaPL : '-';
-                    document.getElementById('quota-sl').innerText = data.quotaSL !== undefined ? data.quotaSL : '-';
-
-                    if ((data.status || '').toLowerCase() === 'active') {
-                        document.getElementById('user-status-dot').className = "absolute bottom-0 right-0 w-4 h-4 bg-line border-2 border-slate-900 rounded-full";
-                    }
-                } else {
-                    alert(res.message || "ไม่พบข้อมูลพนักงานในระบบ");
-                }
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            }
+          if ((data.status || '').toLowerCase() === 'active') {
+            document.getElementById('user-status-dot').className = "absolute -bottom-1 -right-1 w-4 h-4 bg-[#06C755] border-2 border-[#0A2A66] rounded-full";
+          }
+        } else {
+          alert(res.message || "ไม่พบข้อมูลพนักงานในระบบ");
         }
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      }
+    }
 
-        function goToLeaveTerms() {
-            window.location.href = 'leave-terms.html';
-        }
+    function goToLeaveTerms() { window.location.href = 'leave-terms.html'; }
+    function goToLeaveSum() { window.location.href = 'leave-sum.html'; }
+    function goToLeaveHistory() { window.location.href = 'leave-history.html'; }
 
-        function goToLeaveSum() {
-            window.location.href = 'leave-sum.html';
-        }
-
-        function goToLeaveHistory() {
-            window.location.href = 'leave-history.html';
-        }
-        
-        function showUnderDevelopment() {
-            const t = translations[currentLang];
-            showToast(t.toastTitle, t.toastMsg, 'info');
-        }
-
-        function goToMainHub() {
-            if (liff.isInClient()) {
-                liff.closeWindow();
-            } else {
-                window.location.href = 'https://alphadithailand-tech.github.io/alpha-liff-app/index.html';
-            }
-        }
-
-        function showToast(title, message, type = 'info') {
-            const modal = document.getElementById('toast-modal');
-            const toastTitle = document.getElementById('toast-title');
-            const toastMsg = document.getElementById('toast-message');
-            const toastIcon = document.getElementById('toast-icon');
-
-            toastTitle.innerText = title;
-            toastMsg.innerText = message;
-
-            if (type === 'info') {
-                toastIcon.className = "w-12 h-12 rounded-full bg-blue-100 text-brand flex items-center justify-center mx-auto text-xl";
-                toastIcon.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i>`;
-            } else {
-                toastIcon.className = "w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl";
-                toastIcon.innerHTML = `<i class="fa-solid fa-check"></i>`;
-            }
-
-            modal.classList.add('hidden'); 
-            modal.classList.remove('hidden');
-        }
-
-        function closeToast() {
-            document.getElementById('toast-modal').classList.add('hidden');
-        }
-    </script>
+    function goToMainHub() {
+      if (typeof liff !== 'undefined' && liff.isInClient()) {
+        liff.closeWindow();
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
 </body>
 </html>
