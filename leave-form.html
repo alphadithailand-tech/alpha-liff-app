@@ -2,1012 +2,307 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title id="pageTitle">แบบฟอร์มยื่นการลา - ALPHA D.I. TH</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="pageTitle">แบบฟอร์มยื่นการลา - ALPHA D.I.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="common.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+    body, button, input, select, textarea {
+      font-family: 'Google Sans', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    body {
-      background-color: #f7f9fc;
-      display: flex;
-      justify-content: center;
-      padding-bottom: 30px;
+    .hero-pattern {
+      background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
     }
-
-    .container {
-      width: 100%;
-      max-width: 480px;
-      background-color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 0 15px rgba(0,0,0,0.04);
-      position: relative;
-    }
-
-    .header-banner {
-      width: 100%;
-      background-color: #ffffff;
-      border-bottom: 1px solid #edf2f7;
-      position: relative;
-    }
-
-    .header-banner img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .lang-bar {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      display: flex;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.85);
-      padding: 4px 8px;
-      border-radius: 20px;
-      backdrop-filter: blur(4px);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-      z-index: 10;
-    }
-
-    .lang-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 18px;
-      padding: 2px;
-      border-radius: 50%;
-      transition: transform 0.2s;
-      opacity: 0.6;
-    }
-
-    .lang-btn.active {
-      opacity: 1;
-      transform: scale(1.15);
-      filter: drop-shadow(0 0 2px rgba(0,0,0,0.2));
-    }
-
-    .user-card {
-      display: flex;
-      align-items: center;
-      padding: 14px 18px;
-      background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
-      border-bottom: 1px solid #e2e8f0;
-      gap: 12px;
-    }
-
-    .profile-img {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #38bdf8;
-    }
-
-    .user-info {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .user-name {
-      font-size: 15px;
-      font-weight: bold;
-      color: #1e293b;
-    }
-
-    .user-subtext {
-      font-size: 12px;
-      color: #64748b;
-    }
-
-    .form-container {
-      padding: 20px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .form-title {
-      font-size: 18px;
-      font-weight: bold;
-      color: #1e293b;
-      text-align: center;
-      margin-bottom: -4px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .form-label {
-      font-size: 14px;
-      font-weight: 600;
-      color: #334155;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .form-label span.required {
-      color: #f43f5e;
-    }
-
-    .quota-badge {
-      font-size: 12px;
-      font-weight: normal;
-      color: #0284c7;
-      background: #e0f2fe;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .form-control, .form-select {
-      width: 100%;
-      padding: 13px 14px;
-      font-size: 15px;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      background-color: #fff;
-      color: #1e293b;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-
-    .form-control:focus, .form-select:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
-    }
-
-    .leave-type-select {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .leave-option {
-      display: flex;
-      align-items: center;
-      padding: 12px 14px;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      background-color: #ffffff;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      position: relative;
-    }
-
-    .leave-option:hover {
-      background-color: #f8fafc;
-    }
-
-    .leave-option.selected {
-      border-color: #38bdf8;
-      background-color: #f0f9ff;
-      box-shadow: 0 2px 8px rgba(56, 189, 248, 0.15);
-    }
-
-    .leave-icon {
-      font-size: 24px;
-      margin-right: 12px;
-      width: 42px;
-      height: 42px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f1f5f9;
-      border-radius: 12px;
-      flex-shrink: 0;
-    }
-
-    .leave-details {
-      flex: 1;
-    }
-
-    .leave-name {
-      font-size: 14px;
-      font-weight: bold;
-      color: #1e293b;
-    }
-
-    .leave-desc {
-      font-size: 12px;
-      color: #64748b;
-      margin-top: 2px;
-    }
-
-    .btn-info-detail {
-      background: none;
-      border: none;
-      color: #0ea5e9;
-      font-size: 18px;
-      cursor: pointer;
-      padding: 6px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s;
-    }
-
-    .btn-info-detail:hover {
-      background: #e0f2fe;
-    }
-
-    .radio-check {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid #cbd5e0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-left: 8px;
-      flex-shrink: 0;
-    }
-
-    .leave-option.selected .radio-check {
-      border-color: #0ea5e9;
-      background-color: #0ea5e9;
-    }
-
-    .leave-option.selected .radio-check::after {
+    .shimmer-btn { position: relative; overflow: hidden; }
+    .shimmer-btn::after {
       content: '';
-      width: 6px;
-      height: 6px;
-      background-color: #fff;
-      border-radius: 50%;
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 3.5s infinite;
     }
-
-    .date-slot-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      position: relative;
+    @keyframes shimmer {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
     }
-
-    .slot-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
+    .card-press { transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1); }
+    .card-press:active { transform: scale(0.97); }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
     }
-
-    .slot-title {
-      font-size: 13px;
-      font-weight: bold;
-      color: #475569;
-    }
-
-    .btn-remove-slot {
-      background: #ffe4e6;
-      color: #f43f5e;
-      border: none;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .slot-row {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 10px;
-    }
-
-    .slot-date, .slot-type {
-      padding: 14px 12px;
-      font-size: 15px;
-      border-radius: 12px;
-      background-color: #ffffff;
-      border: 1px solid #cbd5e1;
-      font-weight: 500;
-      color: #0f172a;
-    }
-
-    .btn-add-slot {
-      background: #e0f2fe;
-      color: #0284c7;
-      border: 1px dashed #38bdf8;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      width: 100%;
-      text-align: center;
-      transition: background 0.2s;
-    }
-
-    .btn-add-slot:hover {
-      background: #bae6fd;
-    }
-
-    .total-summary-box {
-      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-      border: 1px solid #bbf7d0;
-      padding: 14px 16px;
-      border-radius: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 15px;
-      font-weight: bold;
-      color: #166534;
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 15px;
-      font-size: 16px;
-      font-weight: bold;
-      color: #ffffff;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      border: none;
-      border-radius: 14px;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
-      margin-top: 6px;
-      transition: opacity 0.2s;
-    }
-
-    .btn-submit:active {
-      opacity: 0.9;
-    }
-
-    .modal-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(15, 23, 42, 0.5);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-      padding: 16px;
-      backdrop-filter: blur(4px);
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal-content {
-      background: #ffffff;
-      border-radius: 20px;
-      width: 100%;
-      max-width: 420px;
-      padding: 24px 20px;
-      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: bold;
-      color: #1e293b;
-      margin-bottom: 14px;
-      text-align: center;
-      border-bottom: 2px solid #f1f5f9;
-      padding-bottom: 10px;
-    }
-
-    .summary-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      font-size: 14px;
-      color: #334155;
-      margin-bottom: 20px;
-    }
-
-    .summary-item {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px dashed #e2e8f0;
-      padding-bottom: 8px;
-    }
-
-    .summary-item-title {
-      font-weight: bold;
-      color: #64748b;
-    }
-
-    .summary-slot-list {
-      background: #f8fafc;
-      padding: 10px 12px;
-      border-radius: 10px;
-      margin-top: 6px;
-      font-size: 13px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .rule-box {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 14px;
-      color: #334155;
-      margin-bottom: 20px;
-    }
-
-    .rule-row {
-      background: #f8fafc;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .rule-label {
-      font-weight: bold;
-      color: #0ea5e9;
-      font-size: 12px;
-      margin-bottom: 2px;
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .modal-actions.single {
-      grid-template-columns: 1fr;
-    }
-
-    .btn-edit, .btn-confirm, .btn-close-modal {
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: bold;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .btn-edit {
-      background: #f1f5f9;
-      color: #475569;
-      border: 1px solid #cbd5e1;
-    }
-
-    .btn-confirm, .btn-close-modal {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
-      border: none;
-    }
+    .pop-in { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex justify-center items-start sm:items-center p-0 sm:p-4">
 
-<body>
-  <div class="container">
-    <div class="header-banner">
-      <img src="https://lh3.googleusercontent.com/d/1KoanDHszHb1jpiFcCNB_UtvldAzeivN7" alt="เงื่อนไขการลา">
+  <div class="w-full max-w-md bg-[#F4F7FB] min-h-screen sm:h-[844px] sm:rounded-[32px] shadow-2xl flex flex-col overflow-hidden relative border border-slate-200/80">
 
-      <div class="lang-bar">
-        <button class="lang-btn active" id="btnTh" onclick="setLanguage('th')" title="ภาษาไทย">🇹🇭</button>
-        <button class="lang-btn" id="btnEn" onclick="setLanguage('en')" title="English">🇬🇧</button>
-        <button class="lang-btn" id="btnJa" onclick="setLanguage('ja')" title="日本語">🇯🇵</button>
+    <!-- Unified Aurora Top Bar -->
+    <div class="bg-gradient-to-br from-[#06142E] via-[#0A2A66] to-[#0056D2] text-white px-4 pt-4 pb-4 rounded-b-[28px] shadow-lg relative overflow-hidden shrink-0">
+      <div class="absolute inset-0 hero-pattern opacity-60 pointer-events-none"></div>
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none"></div>
+      <div class="relative z-10 flex items-center justify-between gap-2">
+        <button onclick="window.location.href='leave-terms.html'" class="card-press inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-xs font-semibold">
+          <span id="back-icon"></span>
+          <span data-i18n="back">กลับ</span>
+        </button>
+        <h1 class="text-base font-bold tracking-tight truncate" data-i18n="formTitle">แบบฟอร์มยื่นขอลาหยุด</h1>
+        <button id="lang-cycle-btn" onclick="cycleLanguage()" class="card-press px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-xs font-bold uppercase">
+          TH
+        </button>
       </div>
     </div>
 
-    <div class="user-card">
-      <img src="https://via.placeholder.com/44" alt="Profile" class="profile-img" id="pictureUrl">
-      <div class="user-info">
-        <div class="user-name" id="displayName">กำลังโหลดชื่อ...</div>
-        <div class="user-subtext" data-i18n="approverSub">ผู้ขออนุมัติลา</div>
-      </div>
-    </div>
+    <!-- Form Body -->
+    <form id="leaveForm" onsubmit="openConfirmationModal(event)" class="flex-1 flex flex-col overflow-hidden">
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
 
-    <form class="form-container" id="leaveForm" onsubmit="openConfirmationModal(event)">
-      <div class="form-title" data-i18n="formTitle">แบบฟอร์มยื่นขอลาหยุด</div>
+        <!-- Compact Requester Card -->
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-3 flex items-center gap-3 shadow-xs">
+          <img src="https://via.placeholder.com/44" alt="Profile" id="pictureUrl" class="w-11 h-11 rounded-xl object-cover border border-blue-200 bg-slate-100 shrink-0">
+          <div class="min-w-0 flex-1">
+            <div id="displayName" class="text-sm font-bold text-slate-800 truncate">กำลังโหลดชื่อ...</div>
+            <div class="text-xs text-slate-500" data-i18n="approverSub">ผู้ขออนุมัติลา</div>
+          </div>
+          <span id="quotaDisplayLabel" class="px-2.5 py-1 rounded-xl bg-blue-50 text-blue-700 border border-blue-200/70 text-xs font-bold shrink-0">-</span>
+        </div>
 
-      <div class="form-group">
-        <label class="form-label">
-          <span data-i18n="leaveTypeLabel">ประเภทการลา</span>
-          <span id="quotaDisplayLabel" class="quota-badge">โควตาคงเหลือ: - วัน</span>
-          <span class="required">*</span>
-        </label>
-
-        <input type="hidden" id="selectedLeaveType" name="leaveType" required>
-
-        <div class="leave-type-select">
-          <div class="leave-option" onclick="selectType(this, 'Annual Leave')">
-            <div class="leave-icon">🌴</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t1">ลาพักร้อน</div>
-              <div class="leave-desc" data-i18n="d1">พักผ่อนประจำปี / ฉุกเฉิน</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave1')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
+        <!-- Leave Type Selector Button (Spacious) -->
+        <input type="hidden" id="selectedLeaveType" name="leaveType" value="Annual Leave" required>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="text-blue-600 icon-cal"></span>
+              <span data-i18n="leaveTypeLabel">ประเภทการลา</span>
+              <span class="text-rose-500">*</span>
+            </label>
+            <button type="button" onclick="openRuleModal()" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline">
+              <span id="icon-info"></span>
+              <span data-i18n="viewRules">ดูเงื่อนไข</span>
+            </button>
           </div>
 
-          <div class="leave-option" onclick="selectType(this, 'Personal Leave')">
-            <div class="leave-icon">🏠</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t2">ลากิจ</div>
-              <div class="leave-desc" data-i18n="d2">ประกอบกิจธุระส่วนตัว</div>
+          <button type="button" id="leaveTypeTrigger" onclick="openLeaveTypePicker()" class="card-press w-full text-left bg-white border-2 border-blue-500/80 rounded-2xl p-3.5 shadow-sm flex items-center gap-3.5 hover:bg-blue-50/30 transition">
+            <div id="selectedLeaveIcon"></div>
+            <div class="flex-1 min-w-0">
+              <div id="selectedLeaveName" class="text-base font-bold text-slate-800 truncate">ลาพักร้อน</div>
+              <div id="selectedLeaveRemain" class="text-xs text-slate-500 mt-0.5">คงเหลือ: - วัน</div>
             </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave2')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
-          </div>
+            <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-600 text-xs font-bold shrink-0">
+              <span data-i18n="changeBtn">เปลี่ยน</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </span>
+          </button>
+        </div>
 
-          <div class="leave-option" onclick="selectType(this, 'Unpaid Leave')">
-            <div class="leave-icon">📁</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t3">ลากิจ ไม่รับค่าจ้าง</div>
-              <div class="leave-desc" data-i18n="d3">กิจธุระส่วนตัวเพิ่มเติม</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave3')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
+        <!-- Date Slots -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="text-blue-600 icon-cal"></span>
+              <span data-i18n="dateRangeLabel">กำหนดช่วงวันลา</span>
+              <span class="text-rose-500">*</span>
+            </label>
+            <button type="button" onclick="addDateSlot()" class="card-press px-3 py-1 rounded-lg bg-blue-50 text-xs font-bold text-blue-600 hover:bg-blue-100" data-i18n="btnAddSlot">
+              + เพิ่มวันลา
+            </button>
           </div>
+          <div id="slotsContainer" class="space-y-2.5"></div>
+        </div>
 
-          <div class="leave-option" onclick="selectType(this, 'Sick Leave')">
-            <div class="leave-icon">🏥</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t4">ลาป่วย</div>
-              <div class="leave-desc" data-i18n="d4">กรณีเจ็บป่วยจริง</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave4')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
-          </div>
+        <!-- Reason -->
+        <div class="space-y-1.5">
+          <label class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="text-blue-600" id="icon-note"></span>
+            <span data-i18n="reasonLabel">เหตุผลการลา</span>
+            <span class="text-rose-500">*</span>
+          </label>
+          <textarea id="reason" name="reason" rows="2" required placeholder="ระบุเหตุผลการลา..." data-i18n-placeholder="reasonPlaceholder" class="w-full rounded-2xl border border-slate-200 bg-white p-3 text-sm focus:outline-none focus:border-blue-500 shadow-xs"></textarea>
+        </div>
 
-          <div class="leave-option" onclick="selectType(this, 'Maternity/Paternity Leave')">
-            <div class="leave-icon">👶</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t5">ลาคลอดบุตร</div>
-              <div class="leave-desc" data-i18n="d5">สำหรับลูกจ้างหญิงและชาย</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave5')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
-          </div>
-
-          <div class="leave-option" onclick="selectType(this, 'Ordination Leave')">
-            <div class="leave-icon">🪷</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t6">ลาอุปสมบท</div>
-              <div class="leave-desc" data-i18n="d6">กรณีอุปสมบทตามประเพณี</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave6')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
-          </div>
-
-          <div class="leave-option" onclick="selectType(this, 'Funeral Leave')">
-            <div class="leave-icon">🕊️</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t7">ลาร่วมงานพิธีศพ</div>
-              <div class="leave-desc" data-i18n="d7">งานศพญาติสายตรงตามกฎหมาย</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave7')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
-          </div>
-
-          <div class="leave-option" onclick="selectType(this, 'Wedding Leave')">
-            <div class="leave-icon">💍</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t8">ลาพิธีมงคลสมรส</div>
-              <div class="leave-desc" data-i18n="d8">เป็นการลาเพื่อแต่งงาน</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave8')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
-          </div>
-
-          <div class="leave-option" onclick="selectType(this, 'Military Service Leave')">
-            <div class="leave-icon">🪖</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t9">ลาเพื่อรับราชการทหาร</div>
-              <div class="leave-desc" data-i18n="d9">สำหรับการเรียกทหารกองเกิน</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave9')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
-          </div>
-
-          <div class="leave-option" onclick="selectType(this, 'Sterilization Leave')">
-            <div class="leave-icon">⚕️</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t10">ลาเพื่อทำหมัน</div>
-              <div class="leave-desc" data-i18n="d10">พนักงานชายและหญิง</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave10')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
-          </div>
-
-          <div class="leave-option" onclick="selectType(this, 'Special Leave (5/10 Years)')">
-            <div class="leave-icon">⭐</div>
-            <div class="leave-details">
-              <div class="leave-name" data-i18n="t11">ลาพักร้อนพิเศษ</div>
-              <div class="leave-desc" data-i18n="d11">อายุงานครบ 5 และ 10 ปี</div>
-            </div>
-            <button type="button" class="btn-info-detail" onclick="openRuleModal(event, 'leave11')" title="ดูรายละเอียด">ℹ️</button>
-            <div class="radio-check"></div>
-          </div>
+        <!-- Attachment -->
+        <div class="space-y-1.5">
+          <label class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="text-blue-600" id="icon-clip"></span>
+            <span data-i18n="attachLabel">แนบเอกสาร / ใบรับรองแพทย์ (ถ้ามี)</span>
+          </label>
+          <label for="attachment" class="card-press cursor-pointer border-2 border-dashed border-slate-300 hover:border-blue-400 bg-white rounded-2xl p-3.5 text-center text-sm text-slate-600 flex items-center justify-center gap-2 transition">
+            <span id="icon-upload"></span>
+            <span id="attachmentLabel" data-i18n="attachHint">แตะเพื่อเลือกไฟล์รูปภาพ หรือ PDF</span>
+          </label>
+          <input type="file" id="attachment" accept="image/*,.pdf" class="hidden" onchange="onAttachmentChange(this)">
         </div>
       </div>
 
-      <div class="form-group">
-        <label class="form-label">
-          <span data-i18n="dateRangeLabel">กำหนดช่วงวันลา</span>
-          <span class="required">*</span>
-        </label>
-
-        <div id="slotsContainer"></div>
-
-        <button type="button" class="btn-add-slot" onclick="addDateSlot()" data-i18n="btnAddSlot">+ เพิ่มช่วงวันลาอีก</button>
+      <!-- Sticky Bottom Summary & Submit -->
+      <div class="p-4 bg-white/95 backdrop-blur-md border-t border-slate-200/80 space-y-2.5 shrink-0">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-600 font-semibold" data-i18n="totalDaysLabel">รวมจำนวนวันลาทั้งหมด:</span>
+          <span id="grandTotalDaysDisplay" class="px-3 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-extrabold text-base border border-emerald-200/60">0 วัน</span>
+        </div>
+        <button type="submit" class="card-press shimmer-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#06C755] to-[#00B900] text-white text-sm font-bold shadow-[0_8px_20px_-4px_rgba(6,199,85,0.45)]" data-i18n="btnSubmit">
+          ส่งใบขออนุมัติลา
+        </button>
       </div>
-
-      <div class="total-summary-box">
-        <span data-i18n="totalDaysLabel">รวมจำนวนวันลาทั้งหมด:</span>
-        <span id="grandTotalDaysDisplay">0 วัน</span>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label">
-          <span data-i18n="reasonLabel">เหตุผลการลา</span>
-          <span class="required">*</span>
-        </label>
-
-        <textarea
-          class="form-control"
-          id="reason"
-          name="reason"
-          rows="3"
-          placeholder="ระบุเหตุผลการลา..."
-          data-i18n-placeholder="reasonPlaceholder"
-          required
-        ></textarea>
-      </div>
-
-      <div class="form-group">
-        <label class="form-label" data-i18n="attachLabel">แนบเอกสาร / ใบรับรองแพทย์ (ถ้ามี)</label>
-        <input type="file" class="form-control" id="attachment" accept="image/*,.pdf">
-      </div>
-
-      <button type="submit" class="btn-submit" data-i18n="btnSubmit">ส่งใบขออนุมัติลา</button>
     </form>
-  </div>
 
-  <div class="modal-overlay" id="ruleModal">
-    <div class="modal-content">
-      <div class="modal-title" id="ruleModalTitle">ℹ️ รายละเอียดการลา</div>
-      <div class="rule-box" id="ruleModalBody"></div>
-
-      <div class="modal-actions single">
-        <button type="button" class="btn-close-modal" onclick="closeRuleModal()" data-i18n="btnClose">ปิดหน้าต่าง</button>
+    <!-- Bottom Sheet: Leave Type Picker (11 Types) -->
+    <div id="pickerModal" class="fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-3">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-3.5 pop-in max-h-[82vh] flex flex-col">
+        <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 shrink-0">
+          <h3 class="text-base font-bold text-slate-800" data-i18n="pickerTitle">เลือกประเภทการลา (11 ประเภท)</h3>
+          <button type="button" onclick="closePickerModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
+        <div id="pickerList" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
       </div>
     </div>
-  </div>
 
-  <div class="modal-overlay" id="confirmModal">
-    <div class="modal-content">
-      <div class="modal-title" data-i18n="modalTitle">📋 สรุปรายการขอลาหยุด</div>
-
-      <div class="summary-list">
-        <div class="summary-item">
-          <span class="summary-item-title" data-i18n="sumRequester">ผู้ขออนุมัติ:</span>
-          <span id="summaryName">-</span>
-        </div>
-
-        <div class="summary-item">
-          <span class="summary-item-title" data-i18n="sumLeaveType">ประเภทการลา:</span>
-          <span id="summaryLeaveType" style="color: #0ea5e9; font-weight: bold;">-</span>
-        </div>
-
-        <div>
-          <span class="summary-item-title" data-i18n="sumSlots">ช่วงวันลาที่ระบุ:</span>
-          <div class="summary-slot-list" id="summarySlotsList"></div>
-        </div>
-
-        <div class="summary-item" style="margin-top: 6px;">
-          <span class="summary-item-title" data-i18n="sumTotal">รวมจำนวนวันลา:</span>
-          <span id="summaryTotalDays" style="font-weight: bold; color: #10b981;">-</span>
-        </div>
-
-        <div class="summary-item">
-          <span class="summary-item-title" data-i18n="sumReason">เหตุผลการลา:</span>
-          <span id="summaryReason">-</span>
-        </div>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn-edit" onclick="closeModal()" data-i18n="btnEdit">กลับไปแก้ไข</button>
-        <button type="button" class="btn-confirm" id="btnFinalSubmit" onclick="confirmAndSend()" data-i18n="btnConfirm">ยืนยันส่งใบลา</button>
+    <!-- Modal: Rule Details -->
+    <div id="ruleModal" class="fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3.5 pop-in max-h-[85vh] overflow-y-auto">
+        <div class="flex items-center gap-2.5" id="ruleModalHeader"></div>
+        <div id="ruleModalBody" class="space-y-2 text-xs text-slate-700"></div>
+        <button type="button" onclick="closeRuleModal()" class="card-press w-full py-3 rounded-2xl bg-[#0056D2] text-white text-sm font-bold" data-i18n="btnClose">ปิดหน้าต่าง</button>
       </div>
     </div>
+
+    <!-- Modal: Confirmation Summary -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 pop-in max-h-[88vh] overflow-y-auto">
+        <h3 class="text-base font-bold text-slate-800 text-center" data-i18n="modalTitle">สรุปรายการขอลาหยุด</h3>
+        <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-3.5 space-y-2 text-sm text-slate-700">
+          <div class="flex justify-between gap-2"><span class="text-slate-500" data-i18n="sumRequester">ผู้ขออนุมัติ:</span><strong id="summaryName" class="text-right">-</strong></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500" data-i18n="sumLeaveType">ประเภทการลา:</span><strong id="summaryLeaveType" class="text-blue-600 text-right">-</strong></div>
+          <div class="pt-1 border-t border-slate-200/60">
+            <div class="text-xs font-bold text-slate-500 mb-1" data-i18n="sumSlots">ช่วงวันลาที่ระบุ:</div>
+            <div id="summarySlotsList" class="text-xs space-y-1 text-slate-700"></div>
+          </div>
+          <div class="flex justify-between gap-2 pt-1 border-t border-slate-200/60"><span class="text-slate-500" data-i18n="sumTotal">รวมจำนวนวันลา:</span><strong id="summaryTotalDays" class="text-emerald-600">-</strong></div>
+          <div class="flex justify-between gap-2"><span class="text-slate-500 shrink-0" data-i18n="sumReason">เหตุผลการลา:</span><span id="summaryReason" class="text-right text-xs">-</span></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="closeConfirmModal()" class="card-press py-3 rounded-2xl bg-slate-100 text-slate-700 text-sm font-bold" data-i18n="btnEdit">กลับไปแก้ไข</button>
+          <button type="button" id="btnFinalSubmit" onclick="confirmAndSend()" class="card-press shimmer-btn py-3 rounded-2xl bg-gradient-to-r from-[#06C755] to-[#00B900] text-white text-sm font-bold" data-i18n="btnConfirm">ยืนยันส่งใบลา</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
-    const MY_LIFF_ID = '2012053598-ClINT0ab';
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwo4qrNh69G-Pz1fvTcpBIkQesKSXyEqDiGwVYpVubWYTNEvgWrECBTE1qy5LerjgzvEg/exec';
-
     let lineUserId = '';
     let slotCount = 0;
-    let currentLang = 'th';
-
-    let userQuotas = {
-      AL: 0,
-      PL: 0,
-      UP: 0,
-      SL: 0,
-      MP: 0,
-      OL: 0,
-      FL: 0,
-      WL: 0,
-      MS: 0,
-      MF: 0,
-      SP: 0
-    };
-
-    const leaveQuotaConfig = {
-      'Annual Leave': {
-        key: 'AL',
-        thName: 'ลาพักร้อน',
-        enName: 'Annual Leave',
-        jaName: '有給休暇'
-      },
-      'Personal Leave': {
-        key: 'PL',
-        thName: 'ลากิจ',
-        enName: 'Personal Leave',
-        jaName: '私用休暇'
-      },
-      'Unpaid Leave': {
-        key: 'UP',
-        thName: 'ลากิจ ไม่รับค่าจ้าง',
-        enName: 'Unpaid Leave',
-        jaName: '無給私用休暇'
-      },
-      'Sick Leave': {
-        key: 'SL',
-        thName: 'ลาป่วย',
-        enName: 'Sick Leave',
-        jaName: '病気休暇'
-      },
-      'Maternity/Paternity Leave': {
-        key: 'MP',
-        thName: 'ลาคลอดบุตร',
-        enName: 'Maternity/Paternity Leave',
-        jaName: '産前産後・育児休暇'
-      },
-      'Ordination Leave': {
-        key: 'OL',
-        thName: 'ลาอุปสมบท',
-        enName: 'Ordination Leave',
-        jaName: '出家休暇'
-      },
-      'Funeral Leave': {
-        key: 'FL',
-        thName: 'ลาร่วมงานพิธีศพ',
-        enName: 'Funeral Leave',
-        jaName: '忌引休暇'
-      },
-      'Wedding Leave': {
-        key: 'WL',
-        thName: 'ลาพิธีมงคลสมรส',
-        enName: 'Wedding Leave',
-        jaName: '結婚休暇'
-      },
-      'Military Service Leave': {
-        key: 'MS',
-        thName: 'ลาเพื่อรับราชการทหาร',
-        enName: 'Military Service Leave',
-        jaName: '兵役・召集休暇'
-      },
-      'Sterilization Leave': {
-        key: 'MF',
-        thName: 'ลาเพื่อทำหมัน',
-        enName: 'Sterilization Leave',
-        jaName: '妊手術休暇'
-      },
-      'Special Leave (5/10 Years)': {
-        key: 'SP',
-        thName: 'ลาพักร้อนพิเศษ',
-        enName: 'Special Leave (5/10 Years)',
-        jaName: 'リフレッシュ休暇(5年・10年)'
-      }
-    };
+    let currentLang = getSavedLang();
+    let userQuotas = { AL: 0, PL: 0, UP: 0, SL: 0, MP: 0, OL: 0, FL: 0, WL: 0, MS: 0, MF: 0, SP: 0 };
 
     const leaveRulesData = {
       th: {
-        leave1: { title: "1. ลาพักร้อน", desc: "เป็นการลาเพื่อพักผ่อนประจำปี หรือลากรณีฉุกเฉินต่างๆ", duration: "6 วันต่อปี สะสมจากปีก่อนได้ไม่เกิน 12 วัน", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: "ได้รับค่าจ้าง / ได้รับเบี้ยขยัน", evidence: "ไม่ใช้หลักฐานประกอบการลา" },
-        leave2: { title: "2. ลากิจ", desc: "เป็นการลาเพื่อประกอบกิจธุระตามหน่วยงาน ห้างร้านต่างๆ", duration: "5 วันต่อปี ไม่สามารถสะสมจากปีก่อนได้", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
-        leave3: { title: "3. ลากิจ ไม่รับค่าจ้าง", desc: "เป็นการลาเพื่อประกอบกิจธุระตามหน่วยงาน ห้างร้านต่างๆ", duration: "10 วันต่อปี ไม่สามารถสะสมจากปีก่อนได้", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: "ไม่ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ไม่ใช้หลักฐานประกอบการลา" },
-        leave4: { title: "4. ลาป่วย", desc: "ใช้สำหรับลาในกรณีเจ็บป่วยได้เท่าที่ป่วยจริง", duration: "30 วันต่อปี ไม่สามารถสะสมจากปีก่อนได้", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "หากมีสามารถแนบเพื่อขออนุมัติได้" },
-        leave5: { title: "5. ลาคลอดบุตร", desc: "ใช้สำหรับกรณีคลอดบุตรของลูกจ้างหญิง ลาเพื่อช่วยเหลือสำหรับลูกจ้างชาย", duration: "ลูกจ้างหญิง สูงสุด 120 วัน / ชาย 15 วันต่อปี", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: "หญิงรับค่าจ้างสูงสุด 60 วัน ชายได้รับค่าจ้าง 15 วัน / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
-        leave6: { title: "6. ลาอุปสมบท", desc: "กรณีอุปสมบทตามประเพณี", duration: "15 วันต่อปี", condition: "ลาล่วงหน้า", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
-        leave7: { title: "7. ลาร่วมงานพิธีศพ", desc: "การลาเพื่อร่วมงานพิธีศพหรือการฌาปนกิจศพบิดา มารดา คู่สมรส พี่น้องร่วมบิดามารดา และบุตรโดยชอบด้วยกฎหมาย", duration: "2 วันต่อปี", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: "ได้รับค่าจ้าง / ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
-        leave8: { title: "8. ลาพิธีมงคลสมรส", desc: "เป็นการลาเพื่อแต่งงาน", duration: "3 วันต่อปี", condition: "ทำงานครบ 1 ปีนับตั้งแต่วันเริ่มทำงาน ลาล่วงหน้า 15 วัน", benefit: "ได้รับค่าจ้าง / ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
-        leave9: { title: "9. การลาเพื่อไปรับราชการทหาร", desc: "สำหรับการเรียกทหารกองเกิน", duration: "60 วันต่อปี", condition: "สามารถลาได้ตลอดและนำหลักฐานมายื่น", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
-        leave10: { title: "10. ลาเพื่อทำหมัน", desc: "พนักงานชายและหญิงมีสิทธิ์ลาเพื่อทำหมันและเนื่องจากการทำหมัน", duration: "ตามแพทย์ระบุ", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
-        leave11: { title: "11. ลาพักร้อนพิเศษ", desc: "เป็นวันลาที่จะได้เมื่อมีอายุงานครบ 5 ปี และ 10 ปี", duration: "3 วันต่อปีที่ครบเงื่อนไข", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: "ได้รับค่าจ้าง / ได้รับเบี้ยขยัน", evidence: "ไม่ใช้หลักฐานประกอบการลา" }
+        AL: { duration: "6 วันต่อปี สะสมจากปีก่อนได้ไม่เกิน 12 วัน", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: "ได้รับค่าจ้าง / ได้รับเบี้ยขยัน", evidence: "ไม่ใช้หลักฐานประกอบการลา" },
+        PL: { duration: "5 วันต่อปี ไม่สามารถสะสมจากปีก่อนได้", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
+        UP: { duration: "10 วันต่อปี ไม่สามารถสะสมจากปีก่อนได้", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: "ไม่ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ไม่ใช้หลักฐานประกอบการลา" },
+        SL: { duration: "30 วันต่อปี ไม่สามารถสะสมจากปีก่อนได้", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "หากมีสามารถแนบเพื่อขออนุมัติได้" },
+        MP: { duration: "ลูกจ้างหญิง สูงสุด 120 วัน / ชาย 15 วันต่อปี", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: "หญิงรับค่าจ้างสูงสุด 60 วัน ชาย 15 วัน / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
+        OL: { duration: "15 วันต่อปี", condition: "ลาล่วงหน้า", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
+        FL: { duration: "2 วันต่อปี", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: "ได้รับค่าจ้าง / ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
+        WL: { duration: "3 วันต่อปี", condition: "ทำงานครบ 1 ปี ลาล่วงหน้า 15 วัน", benefit: "ได้รับค่าจ้าง / ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
+        MS: { duration: "60 วันต่อปี", condition: "สามารถลาได้ตลอดและนำหลักฐานมายื่น", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
+        MF: { duration: "ตามแพทย์ระบุ", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: "ได้รับค่าจ้าง / ไม่ได้รับเบี้ยขยัน", evidence: "ใช้หลักฐานประกอบการลา" },
+        SP: { duration: "3 วันต่อปีที่ครบเงื่อนไข", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: "ได้รับค่าจ้าง / ได้รับเบี้ยขยัน", evidence: "ไม่ใช้หลักฐานประกอบการลา" }
       },
       en: {
-        leave1: { title: "1. Annual Leave", desc: "Annual vacation or emergency leave.", duration: "6 days/year, max carry over 12 days.", condition: "At least 1 working day in advance.", benefit: "Paid / With bonus eligibility.", evidence: "No evidence required." },
-        leave2: { title: "2. Personal Leave", desc: "Personal business leave.", duration: "5 days/year, no carry over.", condition: "At least 1 working day in advance.", benefit: "Paid / No bonus eligibility.", evidence: "Evidence required." },
-        leave3: { title: "3. Unpaid Leave", desc: "Additional personal business leave.", duration: "10 days/year, no carry over.", condition: "At least 1 working day in advance.", benefit: "Unpaid / No bonus eligibility.", evidence: "No evidence required." },
-        leave4: { title: "4. Sick Leave", desc: "Leave for actual illness.", duration: "30 days/year, no carry over.", condition: "In advance or emergency.", benefit: "Paid / No bonus eligibility.", evidence: "Medical certificate if available." },
-        leave5: { title: "5. Maternity/Paternity Leave", desc: "For female childbirth or male assistance.", duration: "Female up to 120 days / Male 15 days.", condition: "In advance or emergency.", benefit: "Female paid up to 60 days, Male 15 days / No bonus.", evidence: "Evidence required." },
-        leave6: { title: "6. Ordination Leave", desc: "Traditional monk ordination.", duration: "15 days/year.", condition: "In advance.", benefit: "Paid / No bonus eligibility.", evidence: "Evidence required." },
-        leave7: { title: "7. Funeral Leave", desc: "Funeral of immediate family members.", duration: "2 days/year.", condition: "In advance or emergency.", benefit: "Paid / With bonus eligibility.", evidence: "Evidence required." },
-        leave8: { title: "8. Wedding Leave", desc: "Leave for marriage.", duration: "3 days/year.", condition: "Complete 1 year of service, 15 days in advance.", benefit: "Paid / With bonus eligibility.", evidence: "Evidence required." },
-        leave9: { title: "9. Military Service Leave", desc: "For military reserve call-up.", duration: "60 days/year.", condition: "Submit evidence upon notice.", benefit: "Paid / No bonus eligibility.", evidence: "Evidence required." },
-        leave10: { title: "10. Sterilization Leave", desc: "For male and female sterilization.", duration: "As prescribed by doctor.", condition: "In advance or emergency.", benefit: "Paid / No bonus eligibility.", evidence: "Evidence required." },
-        leave11: { title: "11. Special Leave (5/10 Yrs)", desc: "Granted at 5 and 10 years of service.", duration: "3 days/year.", condition: "At least 1 working day in advance.", benefit: "Paid / With bonus eligibility.", evidence: "No evidence required." }
+        AL: { duration: "6 days/year, max carry over 12 days.", condition: "At least 1 working day in advance.", benefit: "Paid / With bonus eligibility.", evidence: "No evidence required." },
+        PL: { duration: "5 days/year, no carry over.", condition: "At least 1 working day in advance.", benefit: "Paid / No bonus eligibility.", evidence: "Evidence required." },
+        UP: { duration: "10 days/year, no carry over.", condition: "At least 1 working day in advance.", benefit: "Unpaid / No bonus eligibility.", evidence: "No evidence required." },
+        SL: { duration: "30 days/year, no carry over.", condition: "In advance or emergency.", benefit: "Paid / No bonus eligibility.", evidence: "Medical certificate if available." },
+        MP: { duration: "Female up to 120 days / Male 15 days.", condition: "In advance or emergency.", benefit: "Female paid up to 60 days, Male 15 days / No bonus.", evidence: "Evidence required." },
+        OL: { duration: "15 days/year.", condition: "In advance.", benefit: "Paid / No bonus eligibility.", evidence: "Evidence required." },
+        FL: { duration: "2 days/year.", condition: "In advance or emergency.", benefit: "Paid / With bonus eligibility.", evidence: "Evidence required." },
+        WL: { duration: "3 days/year.", condition: "1 year of service, 15 days in advance.", benefit: "Paid / With bonus eligibility.", evidence: "Evidence required." },
+        MS: { duration: "60 days/year.", condition: "Submit evidence upon notice.", benefit: "Paid / No bonus eligibility.", evidence: "Evidence required." },
+        MF: { duration: "As prescribed by doctor.", condition: "In advance or emergency.", benefit: "Paid / No bonus eligibility.", evidence: "Evidence required." },
+        SP: { duration: "3 days/year.", condition: "At least 1 working day in advance.", benefit: "Paid / With bonus eligibility.", evidence: "No evidence required." }
       },
-      ja: {
-        leave1: { title: "1. 有給休暇", desc: "年次休暇または緊急休暇。", duration: "年6日、繰越最大12日まで。", condition: "少なくとも1営業日前までに申請。", benefit: "有給 / 皆勤手当支給対象", evidence: "証明書不要" },
-        leave2: { title: "2. 私用休暇", desc: "個人的な用事のための休暇。", duration: "年5日、繰越不可。", condition: "少なくとも1営業日前までに申請。", benefit: "有給 / 皆勤手当非対象", evidence: "証明書必要" },
-        leave3: { title: "3. 無給私用休暇", desc: "追加の個人的な用事のための休暇。", duration: "年10日、繰越不可。", condition: "少なくとも1営業日前までに申請。", benefit: "無給 / 皆勤手当非対象", evidence: "証明書不要" },
-        leave4: { title: "4. 病気休暇", desc: "実際の病気のための休暇。", duration: "年30日、繰越不可。", condition: "事前または緊急時申請。", benefit: "有給 / 皆勤手当非対象", evidence: "診断書（あれば添付）" },
-        leave5: { title: "5. 産前産後・育児休暇", desc: "女性の出産または男性の育児補助。", duration: "女性最大120日 / 男性15日", condition: "事前または緊急時申請。", benefit: "女性最大60日有給、男性15日有給 / 皆勤手当非対象", evidence: "証明書必要" },
-        leave6: { title: "6. 出家休暇", desc: "伝統的な出家のための休暇。", duration: "年15日", condition: "事前申請。", benefit: "有給 / 皆勤手当非対象", evidence: "証明書必要" },
-        leave7: { title: "7. 忌引休暇", desc: "親族の葬儀のための休暇。", duration: "年2日", condition: "事前または緊急時申請。", benefit: "有給 / 皆勤手当支給対象", evidence: "証明書必要" },
-        leave8: { title: "8. 結婚休暇", desc: "結婚のための休暇。", duration: "年3日", condition: "勤続1年以上、15日前までに申請。", benefit: "有給 / 皆勤手当支給対象", evidence: "証明書必要" },
-        leave9: { title: "9. 兵役・召集休暇", desc: "予備役召集のための休暇。", duration: "年60日", condition: "証明書を提出して申請。", benefit: "有給 / 皆勤手当非対象", evidence: "証明書必要" },
-        leave10: { title: "10. 不妊手術休暇", desc: "男女社員の避妊手術のため。", duration: "医師の診断による", condition: "事前または緊急時申請。", benefit: "有給 / 皆勤手当非対象", evidence: "証明書必要" },
-        leave11: { title: "11. リフレッシュ休暇(5年・10年)", desc: "勤続5年および10年の特別休暇。", duration: "条件達成時 年3日", condition: "少なくとも1営業日前までに申請。", benefit: "有給 / 皆勤手当支給対象", evidence: "証明書不要" }
+      jp: {
+        AL: { duration: "年6日、繰越最大12日まで。", condition: "少なくとも1営業日前までに申請。", benefit: "有給 / 皆勤手当支給対象", evidence: "証明書不要" },
+        PL: { duration: "年5日、繰越不可。", condition: "少なくとも1営業日前までに申請。", benefit: "有給 / 皆勤手当非対象", evidence: "証明書必要" },
+        UP: { duration: "年10日、繰越不可。", condition: "少なくとも1営業日前までに申請。", benefit: "無給 / 皆勤手当非対象", evidence: "証明書不要" },
+        SL: { duration: "年30日、繰越不可。", condition: "事前または緊急時申請。", benefit: "有給 / 皆勤手当非対象", evidence: "診断書（あれば添付）" },
+        MP: { duration: "女性最大120日 / 男性15日", condition: "事前または緊急時申請。", benefit: "女性最大60日有給、男性15日有給 / 皆勤手当非対象", evidence: "証明書必要" },
+        OL: { duration: "年15日", condition: "事前申請。", benefit: "有給 / 皆勤手当非対象", evidence: "証明書必要" },
+        FL: { duration: "年2日", condition: "事前または緊急時申請。", benefit: "有給 / 皆勤手当支給対象", evidence: "証明書必要" },
+        WL: { duration: "年3日", condition: "勤続1年以上、15日前までに申請。", benefit: "有給 / 皆勤手当支給対象", evidence: "証明書必要" },
+        MS: { duration: "年60日", condition: "証明書を提出して申請。", benefit: "有給 / 皆勤手当非対象", evidence: "証明書必要" },
+        MF: { duration: "医師の診断による", condition: "事前または緊急時申請。", benefit: "有給 / 皆勤手当非対象", evidence: "証明書必要" },
+        SP: { duration: "条件達成時 年3日", condition: "少なくとも1営業日前までに申請。", benefit: "有給 / 皆勤手当支給対象", evidence: "証明書不要" }
       }
     };
 
     const translations = {
       th: {
-        pageTitle: "แบบฟอร์มยื่นการลา - Alpha D.I.",
-        approverSub: "ผู้ขออนุมัติลา",
-        formTitle: "แบบฟอร์มยื่นขอลาหยุด",
-        leaveTypeLabel: "ประเภทการลา",
-        t1: "ลาพักร้อน", d1: "พักผ่อนประจำปี / ฉุกเฉิน",
-        t2: "ลากิจ", d2: "ประกอบกิจธุระส่วนตัว",
-        t3: "ลากิจ ไม่รับค่าจ้าง", d3: "กิจธุระส่วนตัวเพิ่มเติม",
-        t4: "ลาป่วย", d4: "กรณีเจ็บป่วยจริง",
-        t5: "ลาคลอดบุตร", d5: "สำหรับลูกจ้างหญิงและชาย",
-        t6: "ลาอุปสมบท", d6: "กรณีอุปสมบทตามประเพณี",
-        t7: "ลาร่วมงานพิธีศพ", d7: "งานศพญาติสายตรงตามกฎหมาย",
-        t8: "ลาพิธีมงคลสมรส", d8: "เป็นการลาเพื่อแต่งงาน",
-        t9: "ลาเพื่อรับราชการทหาร", d9: "สำหรับการเรียกทหารกองเกิน",
-        t10: "ลาเพื่อทำหมัน", d10: "พนักงานชายและหญิง",
-        t11: "ลาพักร้อนพิเศษ", d11: "อายุงานครบ 5 และ 10 ปี",
-        dateRangeLabel: "กำหนดช่วงวันลา",
-        btnAddSlot: "+ เพิ่มช่วงวันลาอีก",
-        totalDaysLabel: "รวมจำนวนวันลาทั้งหมด:",
-        reasonLabel: "เหตุผลการลา",
-        reasonPlaceholder: "ระบุเหตุผลการลา...",
-        attachLabel: "แนบเอกสาร / ใบรับรองแพทย์ (ถ้ามี)",
-        btnSubmit: "ส่งใบขออนุมัติลา",
-        modalTitle: "📋 สรุปรายการขอลาหยุด",
-        sumRequester: "ผู้ขออนุมัติ:",
-        sumLeaveType: "ประเภทการลา:",
-        sumSlots: "ช่วงวันลาที่ระบุ:",
-        sumTotal: "รวมจำนวนวันลา:",
-        sumReason: "เหตุผลการลา:",
-        btnEdit: "กลับไปแก้ไข",
-        btnConfirm: "ยืนยันส่งใบลา",
-        btnClose: "ปิดหน้าต่าง",
-        fullDay: "เต็มวัน (1 วัน)",
-        halfMorning: "ครึ่งวันเช้า (0.5 วัน)",
-        halfAfternoon: "ครึ่งวันบ่าย (0.5 วัน)",
-        dayUnit: "วัน",
-        remainingQuota: "โควตาคงเหลือ:",
-        removeSlotText: "ลบช่วงนี้",
-        slotPrefix: "ช่วงที่",
-        ruleDesc: "รายละเอียด",
-        ruleDuration: "ระยะเวลา",
-        ruleCondition: "เงื่อนไข",
-        ruleBenefit: "สิทธิประโยชน์",
-        ruleEvidence: "หลักฐาน"
+        back: "กลับ", pageTitle: "แบบฟอร์มยื่นการลา - Alpha D.I.", approverSub: "ผู้ขออนุมัติลา",
+        formTitle: "แบบฟอร์มยื่นขอลาหยุด", leaveTypeLabel: "ประเภทการลา", viewRules: "ดูเงื่อนไข", changeBtn: "เปลี่ยน",
+        pickerTitle: "เลือกประเภทการลา (11 ประเภท)", dateRangeLabel: "กำหนดช่วงวันลา", btnAddSlot: "+ เพิ่มวันลา",
+        totalDaysLabel: "รวมจำนวนวันลาทั้งหมด:", reasonLabel: "เหตุผลการลา", reasonPlaceholder: "ระบุเหตุผลการลา...",
+        attachLabel: "แนบเอกสาร / ใบรับรองแพทย์ (ถ้ามี)", attachHint: "แตะเพื่อเลือกไฟล์รูปภาพ หรือ PDF",
+        btnSubmit: "ตรวจสอบและส่งใบลา", modalTitle: "สรุปรายการขอลาหยุด", sumRequester: "ผู้ขออนุมัติ:",
+        sumLeaveType: "ประเภทการลา:", sumSlots: "ช่วงวันลาที่ระบุ:", sumTotal: "รวมจำนวนวันลา:", sumReason: "เหตุผลการลา:",
+        btnEdit: "กลับไปแก้ไข", btnConfirm: "ยืนยันส่งใบลา", btnClose: "ปิดหน้าต่าง",
+        fullDay: "เต็มวัน (1)", halfMorning: "ครึ่งเช้า (0.5)", halfAfternoon: "ครึ่งบ่าย (0.5)",
+        dayUnit: "วัน", remainingQuota: "คงเหลือ:", removeSlotText: "ลบ", slotPrefix: "วันที่ลา #",
+        ruleDuration: "ระยะเวลา", ruleCondition: "เงื่อนไข", ruleBenefit: "สิทธิประโยชน์", ruleEvidence: "หลักฐาน"
       },
       en: {
-        pageTitle: "Leave Request Form - Alpha D.I.",
-        approverSub: "Requester",
-        formTitle: "Leave Request Form",
-        leaveTypeLabel: "Leave Type",
-        t1: "Annual Leave", d1: "Annual vacation / Emergency",
-        t2: "Personal Leave", d2: "Personal business",
-        t3: "Unpaid Leave", d3: "Additional personal business",
-        t4: "Sick Leave", d4: "Medical leave",
-        t5: "Maternity/Paternity", d5: "For male & female employees",
-        t6: "Ordination Leave", d6: "Traditional monk ordination",
-        t7: "Funeral Leave", d7: "Immediate family member funeral",
-        t8: "Wedding Leave", d8: "Leave for marriage",
-        t9: "Military Service", d9: "For military reserve call-up",
-        t10: "Sterilization", d10: "For male & female employees",
-        t11: "Special Leave (5/10 Yrs)", d11: "Service milestone 5 & 10 years",
-        dateRangeLabel: "Leave Date Ranges",
-        btnAddSlot: "+ Add Another Date Range",
-        totalDaysLabel: "Total Leave Days:",
-        reasonLabel: "Reason",
-        reasonPlaceholder: "Specify reason...",
-        attachLabel: "Attach Document / Medical Certificate",
-        btnSubmit: "Submit Leave Request",
-        modalTitle: "📋 Leave Request Summary",
-        sumRequester: "Requester:",
-        sumLeaveType: "Leave Type:",
-        sumSlots: "Selected Dates:",
-        sumTotal: "Total Days:",
-        sumReason: "Reason:",
-        btnEdit: "Edit",
-        btnConfirm: "Confirm & Submit",
-        btnClose: "Close",
-        fullDay: "Full Day (1 Day)",
-        halfMorning: "Morning Half (0.5 Day)",
-        halfAfternoon: "Afternoon Half (0.5 Day)",
-        dayUnit: "Days",
-        remainingQuota: "Remaining:",
-        removeSlotText: "Remove",
-        slotPrefix: "Slot ",
-        ruleDesc: "Description",
-        ruleDuration: "Duration",
-        ruleCondition: "Condition",
-        ruleBenefit: "Benefit",
-        ruleEvidence: "Evidence"
+        back: "Back", pageTitle: "Leave Request Form - Alpha D.I.", approverSub: "Requester",
+        formTitle: "Leave Request Form", leaveTypeLabel: "Leave Type", viewRules: "View Rules", changeBtn: "Change",
+        pickerTitle: "Select Leave Type (11 Types)", dateRangeLabel: "Leave Dates", btnAddSlot: "+ Add Date",
+        totalDaysLabel: "Total Leave Days:", reasonLabel: "Reason", reasonPlaceholder: "Specify reason...",
+        attachLabel: "Attach Document / Medical Cert", attachHint: "Tap to select image or PDF",
+        btnSubmit: "Review & Submit", modalTitle: "Leave Request Summary", sumRequester: "Requester:",
+        sumLeaveType: "Leave Type:", sumSlots: "Selected Dates:", sumTotal: "Total Days:", sumReason: "Reason:",
+        btnEdit: "Edit", btnConfirm: "Confirm & Submit", btnClose: "Close",
+        fullDay: "Full Day (1)", halfMorning: "Morning (0.5)", halfAfternoon: "Afternoon (0.5)",
+        dayUnit: "Days", remainingQuota: "Remaining:", removeSlotText: "Remove", slotPrefix: "Date #",
+        ruleDuration: "Duration", ruleCondition: "Condition", ruleBenefit: "Benefit", ruleEvidence: "Evidence"
       },
-      ja: {
-        pageTitle: "休暇申請フォーム - Alpha D.I.",
-        approverSub: "申請者",
-        formTitle: "休暇申請書",
-        leaveTypeLabel: "休暇の種類",
-        t1: "有給休暇", d1: "年次休暇または緊急休暇",
-        t2: "私用休暇", d2: "個人的な用事",
-        t3: "無給私用休暇", d3: "追加の私用休暇",
-        t4: "病気休暇", d4: "病気療養",
-        t5: "産前産後・育児休暇", d5: "男女社員向け",
-        t6: "出家休暇", d6: "伝統的出家",
-        t7: "弔事休暇", d7: "親族の葬儀",
-        t8: "結婚休暇", d8: "結婚式",
-        t9: "兵役・召集休暇", d9: "予備役召集",
-        t10: "不妊手術休暇", d10: "男女社員向け",
-        t11: "リフレッシュ休暇(5年・10年)", d11: "勤続5年および10年の従業員の皆様へ",
-        dateRangeLabel: "休暇日程",
-        btnAddSlot: "+ 日程を追加する",
-        totalDaysLabel: "合計日数:",
-        reasonLabel: "申請理由",
-        reasonPlaceholder: "理由を入力してください...",
-        attachLabel: "書類 / 診断書添付 (任意)",
-        btnSubmit: "休暇申請を送信",
-        modalTitle: "📋 休暇申請概要",
-        sumRequester: "申請者:",
-        sumLeaveType: "休暇の種類:",
-        sumSlots: "選択された日程:",
-        sumTotal: "合計日数:",
-        sumReason: "理由:",
-        btnEdit: "修正する",
-        btnConfirm: "確認して送信",
-        btnClose: "閉じる",
-        fullDay: "終日 (1日)",
-        halfMorning: "午前半休 (0.5日)",
-        halfAfternoon: "午後半休 (0.5日)",
-        dayUnit: "日",
-        remainingQuota: "残り日数:",
-        removeSlotText: "削除",
-        slotPrefix: "日程 ",
-        ruleDesc: "詳細",
-        ruleDuration: "期間",
-        ruleCondition: "条件",
-        ruleBenefit: "手当",
-        ruleEvidence: "証明書"
+      jp: {
+        back: "戻る", pageTitle: "休暇申請フォーム - Alpha D.I.", approverSub: "申請者",
+        formTitle: "休暇申請書", leaveTypeLabel: "休暇の種類", viewRules: "条件を見る", changeBtn: "変更",
+        pickerTitle: "休暇の種類を選択 (11種類)", dateRangeLabel: "休暇日程", btnAddSlot: "+ 日程を追加",
+        totalDaysLabel: "合計日数:", reasonLabel: "申請理由", reasonPlaceholder: "理由を入力してください...",
+        attachLabel: "書類 / 診断書添付 (任意)", attachHint: "タップして画像またはPDFを選択",
+        btnSubmit: "内容を確認して送信", modalTitle: "休暇申請概要", sumRequester: "申請者:",
+        sumLeaveType: "休暇の種類:", sumSlots: "選択された日程:", sumTotal: "合計日数:", sumReason: "理由:",
+        btnEdit: "修正する", btnConfirm: "確認して送信", btnClose: "閉じる",
+        fullDay: "終日 (1)", halfMorning: "午前 (0.5)", halfAfternoon: "午後 (0.5)",
+        dayUnit: "日", remainingQuota: "残り:", removeSlotText: "削除", slotPrefix: "日程 #",
+        ruleDuration: "期間", ruleCondition: "条件", ruleBenefit: "手当", ruleEvidence: "証明書"
       }
     };
 
     window.onload = function() {
-      initLiff();
+      document.getElementById('back-icon').innerHTML = UI_ICONS.back;
+      document.getElementById('icon-info').innerHTML = UI_ICONS.info;
+      document.getElementById('icon-note').innerHTML = UI_ICONS.note;
+      document.getElementById('icon-clip').innerHTML = UI_ICONS.clip;
+      document.getElementById('icon-upload').innerHTML = UI_ICONS.upload;
+      document.querySelectorAll('.icon-cal').forEach(el => el.innerHTML = UI_ICONS.calendarSm);
+
+      setLanguage(currentLang);
       addDateSlot();
+      initLiff();
     };
 
     function initLiff() {
-      liff.init({ liffId: MY_LIFF_ID })
+      liff.init({ liffId: ALPHA_CONFIG.LIFF_ID })
         .then(() => {
           if (!liff.isLoggedIn()) {
             liff.login();
@@ -1015,45 +310,31 @@
             liff.getProfile().then(profile => {
               lineUserId = profile.userId;
               document.getElementById('displayName').innerText = profile.displayName;
-
-              if (profile.pictureUrl) {
-                document.getElementById('pictureUrl').src = profile.pictureUrl;
-              }
-
+              if (profile.pictureUrl) document.getElementById('pictureUrl').src = profile.pictureUrl;
               fetchUserQuota(profile.userId);
             }).catch(err => console.error('getProfile err:', err));
           }
         })
         .catch(err => {
           console.error('LIFF init error:', err);
-          fetchUserQuota('U0074f2f97ba5a81892b2fe4993b42636');
+          lineUserId = ALPHA_CONFIG.FALLBACK_USER_ID;
+          fetchUserQuota(ALPHA_CONFIG.FALLBACK_USER_ID);
         });
     }
 
     async function fetchUserQuota(userId) {
       try {
-        const response = await fetch(
-          `${GAS_WEB_APP_URL}?action=getUserProfile&userId=${encodeURIComponent(userId)}`
-        );
-
+        const response = await fetch(`${ALPHA_CONFIG.WEB_APP_URL}?action=getUserProfile&userId=${encodeURIComponent(userId)}`);
         const result = await response.json();
-
         if (result.status === 'success') {
           const data = result.data || {};
-
-          userQuotas.AL = parseFloat(data.quotaAL || 0);
-          userQuotas.PL = parseFloat(data.quotaPL || 0);
-          userQuotas.UP = parseFloat(data.quotaUP || 0);
-          userQuotas.SL = parseFloat(data.quotaSL || 0);
-          userQuotas.MP = parseFloat(data.quotaMP || 0);
-          userQuotas.OL = parseFloat(data.quotaOL || 0);
-          userQuotas.FL = parseFloat(data.quotaFL || 0);
-          userQuotas.WL = parseFloat(data.quotaWL || 0);
-          userQuotas.MS = parseFloat(data.quotaMS || 0);
-          userQuotas.MF = parseFloat(data.quotaMF || 0);
-          userQuotas.SP = parseFloat(data.quotaSP || 0);
-
-          updateQuotaDisplay();
+          LEAVE_TYPES.forEach(lt => {
+            userQuotas[lt.code] = parseFloat(data[lt.quotaKey] || 0);
+          });
+          if (!document.getElementById('displayName').innerText || document.getElementById('displayName').innerText === 'กำลังโหลดชื่อ...') {
+            document.getElementById('displayName').innerText = data.name || '-';
+          }
+          updateSelectedLeaveUI();
         }
       } catch (e) {
         console.error('Fetch quota error:', e);
@@ -1062,330 +343,258 @@
 
     function setLanguage(lang) {
       currentLang = lang;
+      setSavedLang(lang);
+      document.getElementById('lang-cycle-btn').innerText = lang.toUpperCase();
 
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.remove('active');
-      });
-
-      document.getElementById(
-        'btn' + lang.charAt(0).toUpperCase() + lang.slice(1)
-      ).classList.add('active');
-
+      const t = translations[lang];
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-
-        if (translations[lang][key]) {
-          el.innerText = translations[lang][key];
-        }
+        if (t[key]) el.innerText = t[key];
       });
-
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         const key = el.getAttribute('data-i18n-placeholder');
-
-        if (translations[lang][key]) {
-          el.placeholder = translations[lang][key];
-        }
+        if (t[key]) el.placeholder = t[key];
       });
+      document.title = t.pageTitle;
 
-      document.title = translations[lang].pageTitle;
-
+      updateSelectedLeaveUI();
       updateDateSlotsLanguage();
       updateGrandTotal();
-      updateQuotaDisplay();
     }
 
-    function selectType(element, typeName) {
-      document.querySelectorAll('.leave-option').forEach(opt => {
-        opt.classList.remove('selected');
-      });
-
-      element.classList.add('selected');
-      document.getElementById('selectedLeaveType').value = typeName;
-
-      updateQuotaDisplay();
+    function cycleLanguage() {
+      const order = ['th', 'en', 'jp'];
+      setLanguage(order[(order.indexOf(currentLang) + 1) % 3]);
     }
 
-    function updateQuotaDisplay() {
-      const selectedType = document.getElementById('selectedLeaveType').value;
-      const label = document.getElementById('quotaDisplayLabel');
-      const config = leaveQuotaConfig[selectedType];
+    function updateSelectedLeaveUI() {
+      const key = document.getElementById('selectedLeaveType').value;
+      const lt = findLeaveType(key);
+      const t = translations[currentLang];
+      const remain = userQuotas[lt.code] ?? 0;
 
-      let quotaVal = '-';
+      document.getElementById('selectedLeaveIcon').innerHTML = renderDuotoneIcon(lt, 'w-11 h-11', 'rounded-xl');
+      document.getElementById('selectedLeaveName').innerText = lt[currentLang];
+      document.getElementById('selectedLeaveRemain').innerHTML = `${t.remainingQuota} <strong class="text-blue-600">${remain} ${t.dayUnit}</strong>`;
+      document.getElementById('quotaDisplayLabel').innerText = `${lt.code}: ${remain} ${t.dayUnit}`;
+    }
 
-      if (config) {
-        const remainingQuota = userQuotas[config.key];
-        quotaVal = `${remainingQuota} ${translations[currentLang].dayUnit}`;
-      }
+    function openLeaveTypePicker() {
+      const selectedKey = document.getElementById('selectedLeaveType').value;
+      const t = translations[currentLang];
+      document.getElementById('pickerList').innerHTML = LEAVE_TYPES.map(lt => {
+        const active = lt.key === selectedKey;
+        const remain = userQuotas[lt.code] ?? 0;
+        return `
+          <button type="button" onclick="selectLeaveType('${lt.key}')" class="card-press w-full text-left rounded-2xl p-3 border-2 flex items-center gap-3 transition ${active ? 'bg-blue-50/80 border-blue-500' : 'bg-white border-slate-100 hover:border-blue-300'}">
+            ${renderDuotoneIcon(lt, 'w-10 h-10', 'rounded-xl')}
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-bold text-slate-800 truncate">${lt[currentLang]}</div>
+              <div class="text-xs text-slate-500">${t.remainingQuota} <strong class="text-blue-600">${remain}</strong> ${t.dayUnit}</div>
+            </div>
+            ${active ? `<span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0">${UI_ICONS.check}</span>` : ''}
+          </button>
+        `;
+      }).join('');
 
-      label.innerText = `${translations[currentLang].remainingQuota} ${quotaVal}`;
+      const modal = document.getElementById('pickerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePickerModal() {
+      const modal = document.getElementById('pickerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function selectLeaveType(typeKey) {
+      document.getElementById('selectedLeaveType').value = typeKey;
+      updateSelectedLeaveUI();
+      closePickerModal();
     }
 
     function addDateSlot() {
       slotCount++;
-
       const container = document.getElementById('slotsContainer');
       const t = translations[currentLang];
-
       const div = document.createElement('div');
-      div.className = 'date-slot-card';
+      div.className = 'date-slot-card bg-white border border-slate-200/80 rounded-2xl p-3.5 space-y-2.5 shadow-xs';
       div.id = `slot-${slotCount}`;
+      div.dataset.timeType = '1';
 
       div.innerHTML = `
-        <div class="slot-header">
-          <span class="slot-title">${t.slotPrefix} ${slotCount}</span>
-          ${slotCount > 1
-            ? `<button type="button" class="btn-remove-slot" onclick="removeSlot(${slotCount})">${t.removeSlotText}</button>`
-            : ''
-          }
+        <div class="flex items-center justify-between">
+          <span class="slot-title text-xs font-bold text-slate-600">${t.slotPrefix}${slotCount}</span>
+          ${slotCount > 1 ? `<button type="button" class="btn-remove-slot text-xs font-semibold text-rose-500 hover:underline" onclick="removeSlot(${slotCount})">${t.removeSlotText}</button>` : ''}
         </div>
-
-        <div class="slot-row">
-          <input type="date" class="slot-date" required onchange="updateGrandTotal()">
-
-          <select class="slot-type" onchange="updateGrandTotal()">
-            <option value="1">${t.fullDay}</option>
-            <option value="0.5_morning">${t.halfMorning}</option>
-            <option value="0.5_afternoon">${t.halfAfternoon}</option>
-          </select>
+        <input type="date" class="slot-date w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-slate-50 focus:outline-none focus:border-blue-500" required onchange="updateGrandTotal()">
+        <div class="slot-pills grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+          <button type="button" data-val="1" onclick="setSlotTime(${slotCount}, '1')" class="slot-pill py-2 rounded-lg text-xs font-bold transition bg-white text-blue-600 shadow-xs">${t.fullDay}</button>
+          <button type="button" data-val="0.5_morning" onclick="setSlotTime(${slotCount}, '0.5_morning')" class="slot-pill py-2 rounded-lg text-xs font-bold transition text-slate-500">${t.halfMorning}</button>
+          <button type="button" data-val="0.5_afternoon" onclick="setSlotTime(${slotCount}, '0.5_afternoon')" class="slot-pill py-2 rounded-lg text-xs font-bold transition text-slate-500">${t.halfAfternoon}</button>
         </div>
       `;
-
       container.appendChild(div);
+      updateGrandTotal();
+    }
+
+    function setSlotTime(id, val) {
+      const card = document.getElementById(`slot-${id}`);
+      if (!card) return;
+      card.dataset.timeType = val;
+      card.querySelectorAll('.slot-pill').forEach(btn => {
+        const isActive = btn.dataset.val === val;
+        btn.className = isActive
+          ? 'slot-pill py-2 rounded-lg text-xs font-bold transition bg-white text-blue-600 shadow-xs'
+          : 'slot-pill py-2 rounded-lg text-xs font-bold transition text-slate-500';
+      });
       updateGrandTotal();
     }
 
     function removeSlot(id) {
       const el = document.getElementById(`slot-${id}`);
-
-      if (el) {
-        el.remove();
-      }
-
+      if (el) el.remove();
       updateGrandTotal();
     }
 
     function updateDateSlotsLanguage() {
       const t = translations[currentLang];
-
       document.querySelectorAll('.date-slot-card').forEach((card, index) => {
-        card.querySelector('.slot-title').innerText = `${t.slotPrefix} ${index + 1}`;
-
+        card.querySelector('.slot-title').innerText = `${t.slotPrefix}${index + 1}`;
         const removeBtn = card.querySelector('.btn-remove-slot');
+        if (removeBtn) removeBtn.innerText = t.removeSlotText;
 
-        if (removeBtn) {
-          removeBtn.innerText = t.removeSlotText;
-        }
-
-        const select = card.querySelector('.slot-type');
-        const currentVal = select.value;
-
-        select.innerHTML = `
-          <option value="1">${t.fullDay}</option>
-          <option value="0.5_morning">${t.halfMorning}</option>
-          <option value="0.5_afternoon">${t.halfAfternoon}</option>
-        `;
-
-        select.value = currentVal;
+        const pills = card.querySelectorAll('.slot-pill');
+        if (pills[0]) pills[0].innerText = t.fullDay;
+        if (pills[1]) pills[1].innerText = t.halfMorning;
+        if (pills[2]) pills[2].innerText = t.halfAfternoon;
       });
     }
 
     function calculateTotalDays() {
       let total = 0;
-
       document.querySelectorAll('.date-slot-card').forEach(card => {
-        const type = card.querySelector('.slot-type').value;
-
-        if (type === '1') {
-          total += 1;
-        } else {
-          total += 0.5;
-        }
+        total += card.dataset.timeType === '1' ? 1 : 0.5;
       });
-
       return total;
     }
 
     function updateGrandTotal() {
       const total = calculateTotalDays();
       const t = translations[currentLang];
-
-      document.getElementById('grandTotalDaysDisplay').innerText =
-        `${total} ${t.dayUnit}`;
+      document.getElementById('grandTotalDaysDisplay').innerText = `${total} ${t.dayUnit}`;
     }
 
-    function getLeaveTypeName(config) {
-      if (currentLang === 'th') {
-        return config.thName;
+    function onAttachmentChange(input) {
+      const label = document.getElementById('attachmentLabel');
+      if (input.files && input.files.length > 0) {
+        label.innerText = input.files[0].name;
+      } else {
+        label.innerText = translations[currentLang].attachHint;
       }
+    }
 
-      if (currentLang === 'ja') {
-        return config.jaName;
-      }
+    function openRuleModal() {
+      const key = document.getElementById('selectedLeaveType').value;
+      const lt = findLeaveType(key);
+      const rule = leaveRulesData[currentLang][lt.code];
+      const t = translations[currentLang];
 
-      return config.enName;
+      document.getElementById('ruleModalHeader').innerHTML = `
+        ${renderDuotoneIcon(lt, 'w-10 h-10', 'rounded-xl')}
+        <div class="text-base font-bold text-slate-800">${lt[currentLang]}</div>
+      `;
+      document.getElementById('ruleModalBody').innerHTML = `
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/60"><strong class="text-blue-600 block mb-0.5">${t.ruleDuration}</strong>${rule.duration}</div>
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/60"><strong class="text-blue-600 block mb-0.5">${t.ruleCondition}</strong>${rule.condition}</div>
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/60"><strong class="text-blue-600 block mb-0.5">${t.ruleBenefit}</strong>${rule.benefit}</div>
+        <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/60"><strong class="text-blue-600 block mb-0.5">${t.ruleEvidence}</strong>${rule.evidence}</div>
+      `;
+
+      const modal = document.getElementById('ruleModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeRuleModal() {
+      const modal = document.getElementById('ruleModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function openConfirmationModal(event) {
       event.preventDefault();
-
       const leaveType = document.getElementById('selectedLeaveType').value;
-
-      if (!leaveType) {
-        alert(
-          currentLang === 'th'
-            ? 'กรุณาเลือกประเภทการลา'
-            : currentLang === 'ja'
-              ? '休暇の種類を選択してください。'
-              : 'Please select leave type.'
-        );
-        return;
-      }
-
+      const lt = findLeaveType(leaveType);
       const totalDays = calculateTotalDays();
-      const config = leaveQuotaConfig[leaveType];
-
-      if (!config) {
-        alert(
-          currentLang === 'th'
-            ? 'ไม่พบการตั้งค่าสิทธิสำหรับประเภทการลาที่เลือก'
-            : currentLang === 'ja'
-              ? '選択された休暇の残日数設定が見つかりません。'
-              : 'Quota configuration was not found for the selected leave type.'
-        );
-        return;
-      }
-
-      const maxQuota = userQuotas[config.key];
-      const quotaName = getLeaveTypeName(config);
+      const maxQuota = userQuotas[lt.code] ?? 0;
 
       if (totalDays > maxQuota) {
         let msg = '';
-
         if (currentLang === 'th') {
-          msg = `ไม่สามารถยื่นใบลาได้\nวันลาที่คุณขอ (${totalDays} วัน) เกินสิทธิคงเหลือของ "${quotaName}" (${maxQuota} วัน)`;
-        } else if (currentLang === 'ja') {
-          msg = `休暇申請できません。\n申請日数（${totalDays}日）が「${quotaName}」の残日数（${maxQuota}日）を超えています。`;
+          msg = `ไม่สามารถยื่นใบลาได้\nวันลาที่คุณขอ (${totalDays} วัน) เกินสิทธิคงเหลือของ "${lt.th}" (${maxQuota} วัน)`;
+        } else if (currentLang === 'jp') {
+          msg = `休暇申請できません。\n申請日数（${totalDays}日）が「${lt.jp}」の残日数（${maxQuota}日）を超えています。`;
         } else {
-          msg = `Leave request denied\nRequested days (${totalDays}) exceed your remaining quota for "${quotaName}" (${maxQuota} days).`;
+          msg = `Leave request denied\nRequested days (${totalDays}) exceed your remaining quota for "${lt.en}" (${maxQuota} days).`;
         }
-
         alert(msg);
         return;
       }
 
-      document.getElementById('summaryName').innerText =
-        document.getElementById('displayName').innerText;
+      const t = translations[currentLang];
+      const timeLabelMap = { '1': t.fullDay, '0.5_morning': t.halfMorning, '0.5_afternoon': t.halfAfternoon };
 
-      document.getElementById('summaryLeaveType').innerText =
-        document.querySelector('.leave-option.selected .leave-name').innerText;
+      document.getElementById('summaryName').innerText = document.getElementById('displayName').innerText;
+      document.getElementById('summaryLeaveType').innerText = lt[currentLang];
+      document.getElementById('summaryTotalDays').innerText = document.getElementById('grandTotalDaysDisplay').innerText;
+      document.getElementById('summaryReason').innerText = document.getElementById('reason').value;
 
       let slotsHtml = '';
-
       document.querySelectorAll('.date-slot-card').forEach(card => {
         const date = card.querySelector('.slot-date').value;
-        const select = card.querySelector('.slot-type');
-        const text = select.options[select.selectedIndex].text;
-
+        const text = timeLabelMap[card.dataset.timeType] || t.fullDay;
         slotsHtml += `<div>• ${date} (${text})</div>`;
       });
-
       document.getElementById('summarySlotsList').innerHTML = slotsHtml;
-      document.getElementById('summaryTotalDays').innerText =
-        document.getElementById('grandTotalDaysDisplay').innerText;
 
-      document.getElementById('summaryReason').innerText =
-        document.getElementById('reason').value;
-
-      document.getElementById('confirmModal').classList.add('active');
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function closeModal() {
-      document.getElementById('confirmModal').classList.remove('active');
-    }
-
-    function openRuleModal(event, ruleKey) {
-      event.stopPropagation();
-
-      const rule = leaveRulesData[currentLang][ruleKey];
-      const t = translations[currentLang];
-
-      document.getElementById('ruleModalTitle').innerText = 'ℹ️ ' + rule.title;
-
-      document.getElementById('ruleModalBody').innerHTML = `
-        <div class="rule-row">
-          <div class="rule-label">${t.ruleDesc}</div>
-          <div>${rule.desc}</div>
-        </div>
-
-        <div class="rule-row">
-          <div class="rule-label">${t.ruleDuration}</div>
-          <div>${rule.duration}</div>
-        </div>
-
-        <div class="rule-row">
-          <div class="rule-label">${t.ruleCondition}</div>
-          <div>${rule.condition}</div>
-        </div>
-
-        <div class="rule-row">
-          <div class="rule-label">${t.ruleBenefit}</div>
-          <div>${rule.benefit}</div>
-        </div>
-
-        <div class="rule-row">
-          <div class="rule-label">${t.ruleEvidence}</div>
-          <div>${rule.evidence}</div>
-        </div>
-      `;
-
-      document.getElementById('ruleModal').classList.add('active');
-    }
-
-    function closeRuleModal() {
-      document.getElementById('ruleModal').classList.remove('active');
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     async function confirmAndSend() {
       const btn = document.getElementById('btnFinalSubmit');
-
       btn.disabled = true;
-      btn.innerText =
-        currentLang === 'th'
-          ? 'กำลังส่งข้อมูลและอัปโหลดไฟล์...'
-          : currentLang === 'ja'
-            ? '送信中...'
-            : 'Submitting...';
+      btn.innerText = currentLang === 'th' ? 'กำลังส่งข้อมูล...' : currentLang === 'jp' ? '送信中...' : 'Submitting...';
 
       const leaveType = document.getElementById('selectedLeaveType').value;
+      const lt = findLeaveType(leaveType);
       const reason = document.getElementById('reason').value;
       const totalDays = calculateTotalDays();
-
-      const selectedQuotaConfig = leaveQuotaConfig[leaveType];
-      const remainingQuotaBeforeRequest = selectedQuotaConfig
-        ? userQuotas[selectedQuotaConfig.key]
-        : 0;
+      const remainingQuotaBeforeRequest = userQuotas[lt.code] ?? 0;
 
       const slots = [];
-
       document.querySelectorAll('.date-slot-card').forEach(card => {
         slots.push({
           date: card.querySelector('.slot-date').value,
-          timeType: card.querySelector('.slot-type').value
+          timeType: card.dataset.timeType
         });
       });
 
       const fileInput = document.getElementById('attachment');
       let attachmentData = null;
-
       if (fileInput.files.length > 0) {
         const file = fileInput.files[0];
         const base64 = await convertFileToBase64(file);
-
-        attachmentData = {
-          fileName: file.name,
-          mimeType: file.type,
-          fileData: base64
-        };
+        attachmentData = { fileName: file.name, mimeType: file.type, fileData: base64 };
       }
 
       const payload = {
@@ -1396,29 +605,30 @@
         totalDays: totalDays,
         reason: reason,
         attachment: attachmentData,
-
-        quotaType: selectedQuotaConfig ? selectedQuotaConfig.key : '',
+        quotaType: lt.code,
         remainingQuotaBeforeRequest: remainingQuotaBeforeRequest
       };
 
       try {
-        const response = await fetch(GAS_WEB_APP_URL, {
+        const response = await fetch(ALPHA_CONFIG.WEB_APP_URL, {
           method: 'POST',
           body: JSON.stringify(payload)
         });
-
         const result = await response.json();
 
         if (result.status === 'success') {
           alert(
             currentLang === 'th'
               ? '✅ ยื่นใบลาและอัปโหลดหลักฐานสำเร็จ'
-              : currentLang === 'ja'
+              : currentLang === 'jp'
                 ? '✅ 休暇申請を送信しました。'
                 : '✅ Leave request submitted successfully!'
           );
-
-          liff.closeWindow();
+          if (typeof liff !== 'undefined' && liff.isInClient()) {
+            liff.closeWindow();
+          } else {
+            window.location.href = 'leave-history.html';
+          }
         } else {
           alert('Error: ' + result.message);
           btn.disabled = false;
@@ -1426,15 +636,13 @@
         }
       } catch (err) {
         console.error('Submit error:', err);
-
         alert(
           currentLang === 'th'
             ? 'เกิดข้อผิดพลาดในการเชื่อมต่อระบบ'
-            : currentLang === 'ja'
+            : currentLang === 'jp'
               ? 'システムへの接続でエラーが発生しました。'
               : 'A system connection error occurred.'
         );
-
         btn.disabled = false;
         btn.innerText = translations[currentLang].btnConfirm;
       }
@@ -1443,7 +651,6 @@
     function convertFileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-
         reader.readAsDataURL(file);
         reader.onload = () => resolve(reader.result);
         reader.onerror = error => reject(error);
