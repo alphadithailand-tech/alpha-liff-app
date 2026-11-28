@@ -1,1 +1,336 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="page-title">ข้อกำหนดและเงื่อนไขการลา</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="common.js"></script>
+  <style>
+    body, button, input, select, textarea {
+      font-family: 'Google Sans', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero-pattern {
+      background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .shimmer-btn { position: relative; overflow: hidden; }
+    .shimmer-btn::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 3.5s infinite;
+    }
+    @keyframes shimmer {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
+    }
+    .card-press { transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1); }
+    .card-press:active { transform: scale(0.97); }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex justify-center items-start sm:items-center p-0 sm:p-4">
+
+  <div class="w-full max-w-md bg-[#F4F7FB] min-h-screen sm:h-[844px] sm:rounded-[32px] shadow-2xl flex flex-col overflow-hidden relative border border-slate-200/80">
+
+    <!-- Unified Aurora Top Bar -->
+    <div class="bg-gradient-to-br from-[#06142E] via-[#0A2A66] to-[#0056D2] text-white px-4 pt-4 pb-4 rounded-b-[28px] shadow-lg relative overflow-hidden shrink-0">
+      <div class="absolute inset-0 hero-pattern opacity-60 pointer-events-none"></div>
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none"></div>
+      <div class="relative z-10 flex items-center justify-between gap-2">
+        <button onclick="onReject()" class="card-press inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-xs font-semibold">
+          <span id="back-icon"></span>
+          <span id="back-label">กลับ</span>
+        </button>
+        <h1 id="header-title" class="text-base font-bold tracking-tight truncate">ข้อกำหนดและเงื่อนไขการลา</h1>
+        <button id="lang-cycle-btn" onclick="cycleLanguage()" class="card-press px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-xs font-bold uppercase">
+          TH
+        </button>
+      </div>
+    </div>
+
+    <!-- Company Banner + Segmented Tabs -->
+    <div class="px-4 pt-3.5 shrink-0 space-y-2.5">
+      <div class="bg-white border border-slate-200/80 rounded-2xl p-3 flex items-center gap-3 shadow-xs">
+        <span id="company-logo"></span>
+        <div class="min-w-0">
+          <div class="text-sm font-bold text-slate-800 truncate">ALPHA D.I. (THAILAND) CO., LTD.</div>
+          <div id="header-subtitle" class="text-xs text-slate-500 truncate">กรุณาอ่านรายละเอียดก่อนยื่นใบลา</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-200/80 p-1 rounded-2xl grid grid-cols-2 gap-1">
+        <button id="tab-1-btn" onclick="switchTab(1)" class="py-2 rounded-xl text-sm font-bold transition bg-white text-blue-600 shadow-sm">
+          เงื่อนไขการลา
+        </button>
+        <button id="tab-2-btn" onclick="switchTab(2)" class="py-2 rounded-xl text-sm font-bold transition text-slate-500">
+          ประเภทลา (11)
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Content -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-3">
+      <!-- TAB 1 -->
+      <div id="tab-1-content" class="space-y-3">
+        <div class="bg-white border border-slate-200/80 rounded-3xl p-4 space-y-3.5 shadow-xs">
+          <h2 id="t1-section-title" class="text-sm font-bold text-slate-800">เงื่อนไขการลา (โดยสรุป)</h2>
+          <ul id="t1-rules-list" class="space-y-3"></ul>
+        </div>
+
+        <label onclick="toggleCheckbox()" class="card-press cursor-pointer bg-white border-2 border-slate-200 rounded-2xl p-4 flex items-center gap-3 select-none shadow-xs transition" id="agree-card">
+          <input type="checkbox" id="agree-checkbox" class="sr-only" onchange="validateAcceptButton()">
+          <div id="agree-box" class="w-6 h-6 rounded-lg border-2 border-slate-300 bg-white flex items-center justify-center shrink-0 transition"></div>
+          <span id="checkbox-label" class="text-sm font-semibold text-slate-800">ฉันได้อ่านและเข้าใจข้อกำหนดและเงื่อนไขการลาแล้ว</span>
+        </label>
+      </div>
+
+      <!-- TAB 2: 11 Leave Types Accordion -->
+      <div id="tab-2-content" class="hidden space-y-2.5"></div>
+    </div>
+
+    <!-- Sticky Bottom Action Bar -->
+    <div class="p-4 bg-white/95 backdrop-blur-md border-t border-slate-200/80 grid grid-cols-3 gap-2.5 shrink-0">
+      <button id="reject-btn" onclick="onReject()" class="card-press py-3 rounded-2xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200">
+        ปฏิเสธ
+      </button>
+      <button id="accept-btn" disabled onclick="onAccept()" class="card-press col-span-2 py-3 rounded-2xl text-sm font-bold bg-slate-200 text-slate-400 cursor-not-allowed transition">
+        ยอมรับ
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const translations = {
+      th: {
+        back: "กลับ",
+        title: "ข้อกำหนดและเงื่อนไขการลา",
+        subtitle: "กรุณาอ่านรายละเอียดก่อนยื่นใบลา",
+        tab1: "เงื่อนไขการลา",
+        tab2: "ประเภทลา (11)",
+        t1Title: "เงื่อนไขการลา (โดยสรุป)",
+        rules: [
+          "การลาต้องได้รับการอนุมัติจากผู้บังคับบัญชาตามลำดับชั้น",
+          "กรุณายื่นใบลาก่อนวันลาอย่างน้อย 1 วันทำการ",
+          "กรณีลากระทันหัน ให้ระบุเหตุผลและแจ้งหัวหน้างานโดยเร็ว",
+          "การลาบางประเภทอาจต้องแนบเอกสารประกอบการพิจารณาอนุมัติ",
+          "บริษัทขอสงวนสิทธิในการพิจารณาอนุมัติการลา ตามระเบียบขององค์กร"
+        ],
+        checkbox: "ฉันได้อ่านและเข้าใจข้อกำหนดและเงื่อนไขการลาแล้ว",
+        reject: "ปฏิเสธ",
+        accept: "ยอมรับและดำเนินการต่อ",
+        labels: { detail: "รายละเอียด:", duration: "ระยะเวลา:", condition: "เงื่อนไข:", benefit: "สิทธิประโยชน์:", evidence: "หลักฐาน:" },
+        leaves: [
+          { detail: "เป็นการลาเพื่อพักผ่อนประจำปี หรือลากรณีฉุกเฉินต่างๆ", duration: "6 วันต่อปี สะสมจากปีก่อนได้ไม่เกิน 12 วัน", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: `<span class="text-emerald-600 font-semibold">ได้รับค่าจ้าง, ได้รับเบี้ยขยัน</span>`, evidence: "ไม่ใช้หลักฐานประกอบการลา" },
+          { detail: "เป็นการลาเพื่อประกอบกิจธุระตามหน่วยงาน ห้างร้านต่างๆ", duration: "5 วันต่อปี ไม่สามารถสะสมจากปีก่อนได้", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: `<span class="text-emerald-600 font-semibold">ได้รับค่าจ้าง</span>, <span class="text-rose-500 font-semibold">ไม่ได้รับเบี้ยขยัน</span>`, evidence: "ใช้หลักฐานประกอบการลา" },
+          { detail: "เป็นการลาเพื่อประกอบกิจธุระตามหน่วยงาน ห้างร้านต่างๆ", duration: "10 วันต่อปี ไม่สามารถสะสมจากปีก่อนได้", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: `<span class="text-rose-500 font-semibold">ไม่ได้รับค่าจ้าง, ไม่ได้รับเบี้ยขยัน</span>`, evidence: "ไม่ใช้หลักฐานประกอบการลา" },
+          { detail: "ใช้สำหรับลาในกรณีเจ็บป่วยได้เท่าที่ป่วยจริง", duration: "30 วันต่อปี ไม่สามารถสะสมจากปีก่อนได้", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: `<span class="text-emerald-600 font-semibold">ได้รับค่าจ้าง</span>, <span class="text-rose-500 font-semibold">ไม่ได้รับเบี้ยขยัน</span>`, evidence: "หากมีสามารถแนบเพื่อขออนุมัติได้" },
+          { detail: "ใช้สำหรับกรณีคลอดบุตรของลูกจ้างหญิง / ช่วยเหลือสำหรับลูกจ้างชาย", duration: "หญิงสูงสุด 120 วัน / ชาย 15 วันต่อปี", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: `หญิงรับค่าจ้างสูงสุด 60 วัน / ชาย 15 วัน (<span class="text-rose-500 font-semibold">ไม่ได้รับเบี้ยขยัน</span>)`, evidence: "ใช้หลักฐานประกอบการลา" },
+          { detail: "ใช้สำหรับลาในกรณีอุปสมบทตามประเพณี", duration: "15 วันต่อปี (อ้างอิงตามระเบียบองค์กร)", condition: "ลาล่วงหน้าตามระเบียบบริษัท", benefit: `<span class="text-emerald-600 font-semibold">ได้รับค่าจ้าง</span>, <span class="text-rose-500 font-semibold">ไม่ได้รับเบี้ยขยัน</span>`, evidence: "ใช้หลักฐานประกอบการลา" },
+          { detail: "การลาเพื่อร่วมงานพิธีศพหรือการฌาปนกิจศพบิดา มารดา คู่สมรส พี่น้องร่วมบิดามารดา และบุตรโดยชอบด้วยกฎหมาย", duration: "2 วันต่อปี", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: `<span class="text-emerald-600 font-semibold">ได้รับค่าจ้าง, ได้รับเบี้ยขยัน</span>`, evidence: "ใช้หลักฐานประกอบการลา" },
+          { detail: "เป็นการลาเพื่อแต่งงาน", duration: "3 วันต่อปี", condition: "ทำงานครบ 1 ปีนับตั้งแต่วันเริ่มทำงาน ลาล่วงหน้า 15 วัน", benefit: `<span class="text-emerald-600 font-semibold">ได้รับค่าจ้าง, ได้รับเบี้ยขยัน</span>`, evidence: "ใช้หลักฐานประกอบการลา" },
+          { detail: "สำหรับการเรียกทหารกองเกินเพื่อตรวจสอบพล ฝึกวิชาทหาร หรือพลรบ", duration: "60 วันต่อปี", condition: "สามารถลาได้ตลอดและนำหลักฐานมายื่น", benefit: `<span class="text-emerald-600 font-semibold">ได้รับค่าจ้าง</span>, <span class="text-rose-500 font-semibold">ไม่ได้รับเบี้ยขยัน</span>`, evidence: "ใช้หลักฐานประกอบการลา" },
+          { detail: "พนักงานชายและหญิงมีสิทธิ์ลาเพื่อทำหมันและเนื่องจากการทำหมัน", duration: "ตามแพทย์ระบุ", condition: "ลาล่วงหน้าหรือลาฉุกเฉินได้", benefit: `<span class="text-emerald-600 font-semibold">ได้รับค่าจ้าง</span>, <span class="text-rose-500 font-semibold">ไม่ได้รับเบี้ยขยัน</span>`, evidence: "ใช้หลักฐานประกอบการลา" },
+          { detail: "เป็นวันลาที่จะได้เมื่อมีอายุงานครบ 5 ปี และ 10 ปี", duration: "3 วันต่อปีที่ครบเงื่อนไข", condition: "ลาล่วงหน้าอย่างน้อย 1 วันทำการ", benefit: `<span class="text-emerald-600 font-semibold">ได้รับค่าจ้าง, ได้รับเบี้ยขยัน</span>`, evidence: "ไม่ใช้หลักฐานประกอบการลา" }
+        ]
+      },
+      en: {
+        back: "Back",
+        title: "Leave Terms & Conditions",
+        subtitle: "Please read the details before submitting a leave request",
+        tab1: "Leave Conditions",
+        tab2: "Leave Types (11)",
+        t1Title: "Leave Conditions (Summary)",
+        rules: [
+          "Leave must be approved by the chain of command supervisors.",
+          "Please submit the leave request at least 1 working day in advance.",
+          "For sudden leave, state the reason and notify the supervisor as soon as possible.",
+          "Some types of leave may require supporting documents for approval.",
+          "The company reserves the right to approve leave according to organizational regulations."
+        ],
+        checkbox: "I have read and understood the leave terms and conditions.",
+        reject: "Reject",
+        accept: "Accept & Continue",
+        labels: { detail: "Detail:", duration: "Duration:", condition: "Condition:", benefit: "Benefits:", evidence: "Evidence:" },
+        leaves: [
+          { detail: "Leave for annual vacation or various emergency situations.", duration: "6 days/year, carry over up to 12 days.", condition: "At least 1 working day in advance.", benefit: `<span class="text-emerald-600 font-semibold">Paid, Attendance Bonus Eligible</span>`, evidence: "No evidence required" },
+          { detail: "Leave for conducting personal business.", duration: "5 days/year, no carry over.", condition: "At least 1 working day in advance.", benefit: `<span class="text-emerald-600 font-semibold">Paid</span>, <span class="text-rose-500 font-semibold">No Attendance Bonus</span>`, evidence: "Evidence required" },
+          { detail: "Additional personal business leave without pay.", duration: "10 days/year, no carry over.", condition: "At least 1 working day in advance.", benefit: `<span class="text-rose-500 font-semibold">Unpaid, No Attendance Bonus</span>`, evidence: "No evidence required" },
+          { detail: "Leave for actual illness.", duration: "30 days/year, no carry over.", condition: "In advance or emergency.", benefit: `<span class="text-emerald-600 font-semibold">Paid</span>, <span class="text-rose-500 font-semibold">No Attendance Bonus</span>`, evidence: "Attach medical cert if available" },
+          { detail: "Female childbirth / male paternity assistance.", duration: "Female max 120 days / Male 15 days.", condition: "In advance or emergency.", benefit: `Female paid up to 60 days / Male 15 days (<span class="text-rose-500 font-semibold">No Bonus</span>)`, evidence: "Evidence required" },
+          { detail: "Traditional monk ordination.", duration: "15 days/year.", condition: "In advance per company policy.", benefit: `<span class="text-emerald-600 font-semibold">Paid</span>, <span class="text-rose-500 font-semibold">No Attendance Bonus</span>`, evidence: "Evidence required" },
+          { detail: "Funeral of immediate family members.", duration: "2 days/year.", condition: "In advance or emergency.", benefit: `<span class="text-emerald-600 font-semibold">Paid, Attendance Bonus Eligible</span>`, evidence: "Evidence required" },
+          { detail: "Leave for getting married.", duration: "3 days/year.", condition: "1 year of service, 15 days advance notice.", benefit: `<span class="text-emerald-600 font-semibold">Paid, Attendance Bonus Eligible</span>`, evidence: "Evidence required" },
+          { detail: "Military reserve call-up / training.", duration: "60 days/year.", condition: "Request anytime with evidence.", benefit: `<span class="text-emerald-600 font-semibold">Paid</span>, <span class="text-rose-500 font-semibold">No Attendance Bonus</span>`, evidence: "Evidence required" },
+          { detail: "Sterilization leave for male and female employees.", duration: "As prescribed by physician.", condition: "In advance or emergency.", benefit: `<span class="text-emerald-600 font-semibold">Paid</span>, <span class="text-rose-500 font-semibold">No Attendance Bonus</span>`, evidence: "Evidence required" },
+          { detail: "Granted upon completing 5 and 10 years of service.", duration: "3 days/year upon milestone.", condition: "At least 1 working day in advance.", benefit: `<span class="text-emerald-600 font-semibold">Paid, Attendance Bonus Eligible</span>`, evidence: "No evidence required" }
+        ]
+      },
+      jp: {
+        back: "戻る",
+        title: "休暇に関する規程・条件",
+        subtitle: "休暇申請を行う前に詳細をお読みください",
+        tab1: "休暇条件",
+        tab2: "休暇種類 (11)",
+        t1Title: "休暇条件（概要）",
+        rules: [
+          "休暇は上位者の承認を得る必要があります。",
+          "休暇取得日の少なくとも1営業日前までに申請してください。",
+          "急な休暇の場合は、理由を明記し、できるだけ早く上司に連絡してください。",
+          "一部の休暇には承認のための証明書類の添付が必要な場合があります。",
+          "会社は組織の規定に従って休暇承認を審査する権利を留保します。"
+        ],
+        checkbox: "休暇の規程と条件を読み、理解しました。",
+        reject: "拒否",
+        accept: "同意して次へ",
+        labels: { detail: "詳細:", duration: "期間:", condition: "条件:", benefit: "特典・手当:", evidence: "証明書類:" },
+        leaves: [
+          { detail: "年次有給休暇または各種緊急時の休暇です。", duration: "年間6日、前年繰越最大12日まで", condition: "少なくとも1営業日前までに申請", benefit: `<span class="text-emerald-600 font-semibold">有給, 皆勤手当支給</span>`, evidence: "証明書類不要" },
+          { detail: "個人的な用事のための休暇です。", duration: "年間5日、繰越不可", condition: "少なくとも1営業日前までに申請", benefit: `<span class="text-emerald-600 font-semibold">有給</span>, <span class="text-rose-500 font-semibold">皆勤手当なし</span>`, evidence: "証明書類必要" },
+          { detail: "追加の個人的な用事のための無給休暇です。", duration: "年間10日、繰越不可", condition: "少なくとも1営業日前までに申請", benefit: `<span class="text-rose-500 font-semibold">無給, 皆勤手当なし</span>`, evidence: "証明書類不要" },
+          { detail: "実際の傷病時に取得できます。", duration: "年間30日、繰越不可", condition: "事前または緊急申請が可能", benefit: `<span class="text-emerald-600 font-semibold">有給</span>, <span class="text-rose-500 font-semibold">皆勤手当なし</span>`, evidence: "ある場合は診断書を添付" },
+          { detail: "女性従業員の出産、または男性従業員のサポート。", duration: "女性最大120日 / 男性年間15日", condition: "事前または緊急申請が可能", benefit: `女性最大60日有給 / 男性15日有給 (<span class="text-rose-500 font-semibold">皆勤手当なし</span>)`, evidence: "証明書類必要" },
+          { detail: "伝統的な習慣に基づく出家のための休暇です。", duration: "年間15日", condition: "社内規程に従い事前申請", benefit: `<span class="text-emerald-600 font-semibold">有給</span>, <span class="text-rose-500 font-semibold">皆勤手当なし</span>`, evidence: "証明書類必要" },
+          { detail: "法的な直系親族の葬儀または火葬に参列するための休暇です。", duration: "年間2日", condition: "事前または緊急申請が可能", benefit: `<span class="text-emerald-600 font-semibold">有給, 皆勤手当支給</span>`, evidence: "証明書類必要" },
+          { detail: "婚姻（結婚式等）のための休暇です。", duration: "年間3日", condition: "勤続1年以上、15日前までに申請", benefit: `<span class="text-emerald-600 font-semibold">有給, 皆勤手当支給</span>`, evidence: "証明書類必要" },
+          { detail: "予備役兵の召集用休暇です。", duration: "年間60日", condition: "随時申請可能、証明書類を提出", benefit: `<span class="text-emerald-600 font-semibold">有給</span>, <span class="text-rose-500 font-semibold">皆勤手当なし</span>`, evidence: "証明書類必要" },
+          { detail: "男女従業員の避妊・不妊手術のための休暇です。", duration: "医師の指示による", condition: "事前または緊急申請が可能", benefit: `<span class="text-emerald-600 font-semibold">有給</span>, <span class="text-rose-500 font-semibold">皆勤手当なし</span>`, evidence: "証明書類必要" },
+          { detail: "勤続5年および10年を達成した場合に付与される休暇です。", duration: "条件達成時 年3日", condition: "少なくとも1営業日前までに申請", benefit: `<span class="text-emerald-600 font-semibold">有給, 皆勤手当支給</span>`, evidence: "証明書類不要" }
+        ]
+      }
+    };
+
+    let currentLang = getSavedLang();
+
+    function changeLanguage(lang) {
+      currentLang = lang;
+      setSavedLang(lang);
+      const t = translations[lang];
+
+      document.getElementById('lang-cycle-btn').innerText = lang.toUpperCase();
+      document.getElementById('back-label').innerText = t.back;
+      document.getElementById('page-title').innerText = t.title;
+      document.title = t.title;
+      document.getElementById('header-title').innerText = t.title;
+      document.getElementById('header-subtitle').innerText = t.subtitle;
+      document.getElementById('tab-1-btn').innerText = t.tab1;
+      document.getElementById('tab-2-btn').innerText = t.tab2;
+      document.getElementById('t1-section-title').innerText = t.t1Title;
+      document.getElementById('checkbox-label').innerText = t.checkbox;
+      document.getElementById('reject-btn').innerText = t.reject;
+      document.getElementById('accept-btn').innerText = t.accept;
+
+      document.getElementById('t1-rules-list').innerHTML = t.rules.map((rule, idx) => `
+        <li class="flex items-start gap-3 text-sm text-slate-700">
+          <span class="w-6 h-6 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs mt-0.5">${idx + 1}</span>
+          <span class="leading-relaxed">${rule}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('tab-2-content').innerHTML = LEAVE_TYPES.map((lt, idx) => {
+        const leave = t.leaves[idx];
+        const subKey = `${lang}Sub`;
+        return `
+          <div class="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
+            <button type="button" onclick="toggleAccordion(${idx})" class="w-full text-left p-3.5 flex items-center gap-3 hover:bg-slate-50/70 transition">
+              ${renderDuotoneIcon(lt, 'w-11 h-11', 'rounded-xl')}
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-bold text-slate-800 truncate">${idx + 1}. ${lt[lang]}</div>
+                <div class="text-xs text-slate-500 truncate">${lt[subKey]}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold">${lt.code}</span>
+              <span id="acc-icon-${idx}" class="text-slate-400 text-xs transition-transform duration-200">▼</span>
+            </button>
+            <div id="acc-content-${idx}" class="hidden px-4 pb-3.5 pt-2 text-xs text-slate-600 bg-slate-50/60 border-t border-slate-100 space-y-1.5">
+              <div><strong class="text-slate-700">${t.labels.detail}</strong> ${leave.detail}</div>
+              <div><strong class="text-slate-700">${t.labels.duration}</strong> ${leave.duration}</div>
+              <div><strong class="text-slate-700">${t.labels.condition}</strong> ${leave.condition}</div>
+              <div><strong class="text-slate-700">${t.labels.benefit}</strong> ${leave.benefit}</div>
+              <div><strong class="text-slate-700">${t.labels.evidence}</strong> ${leave.evidence}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cycleLanguage() {
+      const order = ['th', 'en', 'jp'];
+      changeLanguage(order[(order.indexOf(currentLang) + 1) % 3]);
+    }
+
+    function switchTab(tabIndex) {
+      const tab1Btn = document.getElementById('tab-1-btn');
+      const tab2Btn = document.getElementById('tab-2-btn');
+      const tab1Content = document.getElementById('tab-1-content');
+      const tab2Content = document.getElementById('tab-2-content');
+
+      if (tabIndex === 1) {
+        tab1Btn.className = "py-2 rounded-xl text-sm font-bold transition bg-white text-blue-600 shadow-sm";
+        tab2Btn.className = "py-2 rounded-xl text-sm font-bold transition text-slate-500";
+        tab1Content.classList.remove('hidden');
+        tab2Content.classList.add('hidden');
+      } else {
+        tab2Btn.className = "py-2 rounded-xl text-sm font-bold transition bg-white text-blue-600 shadow-sm";
+        tab1Btn.className = "py-2 rounded-xl text-sm font-bold transition text-slate-500";
+        tab2Content.classList.remove('hidden');
+        tab1Content.classList.add('hidden');
+      }
+    }
+
+    function toggleAccordion(index) {
+      const content = document.getElementById(`acc-content-${index}`);
+      const icon = document.getElementById(`acc-icon-${index}`);
+      const isHidden = content.classList.contains('hidden');
+      content.classList.toggle('hidden', !isHidden);
+      icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    function toggleCheckbox() {
+      const checkbox = document.getElementById('agree-checkbox');
+      checkbox.checked = !checkbox.checked;
+      validateAcceptButton();
+    }
+
+    function validateAcceptButton() {
+      const checked = document.getElementById('agree-checkbox').checked;
+      const acceptBtn = document.getElementById('accept-btn');
+      const agreeCard = document.getElementById('agree-card');
+      const agreeBox = document.getElementById('agree-box');
+
+      if (checked) {
+        agreeCard.classList.add('border-blue-500', 'bg-blue-50/40');
+        agreeCard.classList.remove('border-slate-200');
+        agreeBox.className = 'w-6 h-6 rounded-lg border-2 border-blue-600 bg-blue-600 text-white flex items-center justify-center shrink-0 transition';
+        agreeBox.innerHTML = UI_ICONS.check;
+        acceptBtn.disabled = false;
+        acceptBtn.className = "card-press shimmer-btn col-span-2 py-3 rounded-2xl text-sm font-bold bg-gradient-to-r from-[#0056D2] to-[#1E6EEB] text-white shadow-lg transition";
+      } else {
+        agreeCard.classList.remove('border-blue-500', 'bg-blue-50/40');
+        agreeCard.classList.add('border-slate-200');
+        agreeBox.className = 'w-6 h-6 rounded-lg border-2 border-slate-300 bg-white flex items-center justify-center shrink-0 transition';
+        agreeBox.innerHTML = '';
+        acceptBtn.disabled = true;
+        acceptBtn.className = "card-press col-span-2 py-3 rounded-2xl text-sm font-bold bg-slate-200 text-slate-400 cursor-not-allowed transition";
+      }
+    }
+
+    function onReject() { window.location.href = 'main-leave.html'; }
+    function onAccept() { window.location.href = 'leave-form.html'; }
+
+    window.onload = function() {
+      document.getElementById('back-icon').innerHTML = UI_ICONS.back;
+      document.getElementById('company-logo').innerHTML = renderCompanyLogoBadge('w-11 h-11', 'rounded-xl');
+      changeLanguage(currentLang);
+    };
+  </script>
+</body>
+</html>
 
