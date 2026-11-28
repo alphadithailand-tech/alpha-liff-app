@@ -1,273 +1,381 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ตรวจสอบประวัติการลาย้อนหลัง</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts: Prompt -->
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- LINE LIFF SDK -->
-    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: { DEFAULT: '#0056D2', dark: '#003DA5', light: '#EBF3FE' }
-                    },
-                    fontFamily: { sans: ['Prompt', 'sans-serif'] }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; }
-        .custom-bg-header {
-            background-image: url('https://lh3.googleusercontent.com/d/1tz1pXJinc7G0pVo3GHDnq6ZKKtrw7tq5');
-            background-size: cover;
-            background-position: center;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="page-title">ตรวจสอบประวัติการลาย้อนหลัง</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="common.js"></script>
+  <style>
+    body, button, input, select, textarea {
+      font-family: 'Google Sans', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero-pattern {
+      background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .card-press { transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1); }
+    .card-press:active { transform: scale(0.97); }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .pop-in { animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+  </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex justify-center items-start sm:items-center p-0 sm:p-4">
 
-    <div class="w-full max-w-md bg-slate-50 min-h-screen sm:min-h-[844px] sm:max-h-[900px] sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden relative border border-slate-200">
-        
-        <!-- HEADER PROFILE -->
-        <div class="custom-bg-header text-white px-5 pt-4 pb-6 rounded-b-3xl shadow-lg relative">
-            <div class="flex items-center justify-between mb-3">
-                <button onclick="goBack()" class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium bg-black/40 text-white backdrop-blur-md border border-white/20">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    <span>เมนูหลัก</span>
-                </button>
-            </div>
+  <div class="w-full max-w-md bg-[#F4F7FB] min-h-screen sm:h-[844px] sm:rounded-[32px] shadow-2xl flex flex-col overflow-hidden relative border border-slate-200/80">
 
-            <div class="flex items-center space-x-3">
-                <img id="user-avatar" src="https://via.placeholder.com/150" class="w-14 h-14 rounded-full object-cover border-2 border-white/80 shadow-md">
-                <div>
-                    <h2 id="emp-name" class="text-base font-bold text-white tracking-tight">กำลังโหลด...</h2>
-                    <p class="text-xs text-white/90">รหัส: <strong id="emp-id">-</strong> | แผนก: <span id="emp-department">-</span></p>
-                </div>
-            </div>
+    <!-- Unified Aurora Top Bar -->
+    <div class="bg-gradient-to-br from-[#06142E] via-[#0A2A66] to-[#0056D2] text-white px-4 pt-4 pb-5 rounded-b-[28px] shadow-lg relative overflow-hidden shrink-0">
+      <div class="absolute inset-0 hero-pattern opacity-60 pointer-events-none"></div>
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none"></div>
+      <div class="relative z-10 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="goBack()" class="card-press inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-xs font-semibold">
+            <span id="back-icon"></span>
+            <span id="back-label">กลับ</span>
+          </button>
+          <h1 id="header-title" class="text-base font-bold tracking-tight truncate">ประวัติการลาย้อนหลัง</h1>
+          <button id="lang-cycle-btn" onclick="cycleLanguage()" class="card-press px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-xs font-bold uppercase">
+            TH
+          </button>
         </div>
 
-        <!-- CONTENT: LEAVE HISTORY LIST -->
-        <div class="flex-1 overflow-y-auto p-4 space-y-3 pb-8">
-            <div class="flex items-center justify-between px-1">
-                <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">ประวัติการยื่นใบลาทั้งหมด</h3>
-                <span id="history-count" class="text-xs text-slate-400">0 รายการ</span>
-            </div>
-
-            <!-- Container แสดงรายการประวัติการลา -->
-            <div id="history-container" class="space-y-3">
-                <div class="text-center py-12 text-slate-400 text-xs">
-                    <i class="fa-solid fa-spinner animate-spin text-lg mb-2 text-brand"></i>
-                    <p>กำลังโหลดประวัติการลา...</p>
-                </div>
-            </div>
+        <div class="flex items-center gap-3 pt-1">
+          <img id="user-avatar" src="https://via.placeholder.com/150" alt="Profile" class="w-11 h-11 rounded-xl object-cover border-2 border-white/70 shadow bg-slate-800 shrink-0">
+          <div class="min-w-0 flex-1">
+            <h2 id="emp-name" class="text-sm font-bold text-white truncate">กำลังโหลด...</h2>
+            <p class="text-xs text-blue-100 truncate">
+              <span id="lbl-emp-id">รหัส</span>: <strong id="emp-id" class="text-white">-</strong> • <span id="emp-department">-</span>
+            </p>
+          </div>
+          <span id="history-count" class="px-2.5 py-1 rounded-xl bg-white/15 text-xs font-bold shrink-0">0</span>
         </div>
-
+      </div>
     </div>
 
-    <!-- MODAL แนบหลักฐานย้อนหลัง -->
-    <div id="upload-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl p-5 max-w-xs w-full shadow-2xl space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-                <h3 class="font-bold text-slate-800 text-sm">แนบหลักฐานย้อนหลัง</h3>
-                <button onclick="closeUploadModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            
-            <div class="space-y-2">
-                <p class="text-xs text-slate-500">เลือกไฟล์เอกสาร หรือรูปภาพใบรับรองแพทย์/หลักฐานประกอบการลา</p>
-                <input type="file" id="file-input" accept="image/*,.pdf" class="w-full text-xs text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand/10 file:text-brand hover:file:bg-brand/20">
-            </div>
+    <!-- Status Filter Chips -->
+    <div id="filter-bar" class="px-4 pt-3 flex gap-1.5 overflow-x-auto shrink-0"></div>
 
-            <div class="flex space-x-2 pt-2">
-                <button onclick="closeUploadModal()" class="w-1/2 py-2 rounded-xl text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200">ยกเลิก</button>
-                <button onclick="submitLateAttachment()" id="btn-upload-submit" class="w-1/2 py-2 rounded-xl text-xs font-medium text-white bg-brand hover:bg-brand-dark">อัปโหลด</button>
-            </div>
-        </div>
+    <!-- History Cards -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-2.5 pb-8">
+      <div id="history-container" class="space-y-2.5">
+        <div class="text-center py-12 text-slate-400 text-sm">กำลังโหลดประวัติการลา...</div>
+      </div>
     </div>
 
-    <script>
-        const LIFF_ID = "2012053598-ClINT0ab";
-        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwo4qrNh69G-Pz1fvTcpBIkQesKSXyEqDiGwVYpVubWYTNEvgWrECBTE1qy5LerjgzvEg/exec"; 
+    <!-- Upload Late Attachment Modal -->
+    <div id="upload-modal" class="fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 pop-in">
+        <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+          <h3 id="modal-upload-title" class="font-bold text-slate-800 text-base">แนบหลักฐานย้อนหลัง</h3>
+          <button onclick="closeUploadModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-sm font-bold">✕</button>
+        </div>
 
-        let selectedRequestId = '';
+        <div class="space-y-2.5">
+          <p id="modal-upload-desc" class="text-xs text-slate-500">เลือกไฟล์เอกสาร หรือรูปภาพใบรับรองแพทย์/หลักฐานประกอบการลา</p>
+          <label for="file-input" class="card-press cursor-pointer border-2 border-dashed border-slate-300 hover:border-blue-400 rounded-2xl p-4 text-center text-sm text-slate-600 flex flex-col items-center gap-1.5 transition">
+            <span id="modal-upload-icon"></span>
+            <span id="file-label">แตะเพื่อเลือกไฟล์รูปภาพ หรือ PDF</span>
+          </label>
+          <input type="file" id="file-input" accept="image/*,.pdf" class="hidden" onchange="onFileSelect(this)">
+        </div>
 
-        window.onload = function() {
-            initLiff();
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="closeUploadModal()" id="btn-upload-cancel" class="card-press py-3 rounded-2xl text-sm font-bold text-slate-700 bg-slate-100 hover:bg-slate-200">ยกเลิก</button>
+          <button onclick="submitLateAttachment()" id="btn-upload-submit" class="card-press py-3 rounded-2xl text-sm font-bold text-white bg-[#0056D2] hover:bg-blue-700">อัปโหลด</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const translations = {
+      th: {
+        back: "กลับ", title: "ประวัติการลาย้อนหลัง", empId: "รหัส",
+        fAll: "ทั้งหมด", fPend: "รออนุมัติ", fApp: "อนุมัติแล้ว", fRej: "ไม่อนุมัติ",
+        to: "ถึง", day: "วัน", empty: "ยังไม่มีประวัติการยื่นใบลา",
+        errConnect: "ไม่สามารถเชื่อมต่อข้อมูลได้ กรุณาลองใหม่อีกครั้ง",
+        viewDoc: "ดูหลักฐานแนบ", uploadLate: "แนบหลักฐานย้อนหลัง",
+        upTitle: "แนบหลักฐานย้อนหลัง", upDesc: "เลือกไฟล์เอกสาร หรือรูปภาพใบรับรองแพทย์/หลักฐานประกอบการลา",
+        upHint: "แตะเพื่อเลือกไฟล์รูปภาพ หรือ PDF", cancel: "ยกเลิก", upload: "อัปโหลด", sending: "กำลังส่ง..."
+      },
+      en: {
+        back: "Back", title: "Leave History", empId: "ID",
+        fAll: "All", fPend: "Pending", fApp: "Approved", fRej: "Rejected",
+        to: "to", day: "Days", empty: "No leave history found",
+        errConnect: "Unable to connect. Please try again.",
+        viewDoc: "View Attachment", uploadLate: "Upload Document",
+        upTitle: "Upload Late Document", upDesc: "Select an image or PDF medical certificate / supporting document",
+        upHint: "Tap to select image or PDF", cancel: "Cancel", upload: "Upload", sending: "Uploading..."
+      },
+      jp: {
+        back: "戻る", title: "休暇申請履歴", empId: "社員ID",
+        fAll: "すべて", fPend: "承認待ち", fApp: "承認済み", fRej: "却下",
+        to: "〜", day: "日", empty: "休暇申請履歴はありません",
+        errConnect: "データを読み込めませんでした。",
+        viewDoc: "添付書類を見る", uploadLate: "証明書を提出",
+        upTitle: "証明書の後日提出", upDesc: "診断書や証明書類の画像またはPDFを選択してください",
+        upHint: "タップして画像またはPDFを選択", cancel: "キャンセル", upload: "アップロード", sending: "送信中..."
+      }
+    };
+
+    let currentLang = getSavedLang();
+    let currentFilter = 'all';
+    let allHistoryList = [];
+    let selectedRequestId = '';
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      setSavedLang(lang);
+      const t = translations[lang];
+
+      document.getElementById('lang-cycle-btn').innerText = lang.toUpperCase();
+      document.getElementById('back-label').innerText = t.back;
+      document.getElementById('page-title').innerText = t.title;
+      document.title = t.title;
+      document.getElementById('header-title').innerText = t.title;
+      document.getElementById('lbl-emp-id').innerText = t.empId;
+      document.getElementById('modal-upload-title').innerText = t.upTitle;
+      document.getElementById('modal-upload-desc').innerText = t.upDesc;
+      document.getElementById('file-label').innerText = t.upHint;
+      document.getElementById('btn-upload-cancel').innerText = t.cancel;
+      document.getElementById('btn-upload-submit').innerText = t.upload;
+
+      renderFilters();
+      renderHistoryList();
+    }
+
+    function cycleLanguage() {
+      const order = ['th', 'en', 'jp'];
+      applyLanguage(order[(order.indexOf(currentLang) + 1) % 3]);
+    }
+
+    function renderFilters() {
+      const t = translations[currentLang];
+      const filters = [
+        { id: 'all', label: t.fAll },
+        { id: 'Pending', label: t.fPend },
+        { id: 'Approved', label: t.fApp },
+        { id: 'Rejected', label: t.fRej }
+      ];
+      document.getElementById('filter-bar').innerHTML = filters.map(f => `
+        <button onclick="setFilter('${f.id}')" class="card-press px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${currentFilter === f.id ? 'bg-[#0056D2] text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200'}">
+          ${f.label}
+        </button>
+      `).join('');
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      renderFilters();
+      renderHistoryList();
+    }
+
+    window.onload = function() {
+      document.getElementById('back-icon').innerHTML = UI_ICONS.back;
+      document.getElementById('modal-upload-icon').innerHTML = UI_ICONS.upload;
+      applyLanguage(currentLang);
+      initLiff();
+    };
+
+    function initLiff() {
+      liff.init({ liffId: ALPHA_CONFIG.LIFF_ID })
+        .then(() => {
+          if (!liff.isLoggedIn()) {
+            liff.login();
+          } else {
+            fetchLeaveHistory();
+          }
+        })
+        .catch(err => {
+          console.error("LIFF Init Error:", err);
+          fetchLeaveHistory();
+        });
+    }
+
+    async function fetchLeaveHistory() {
+      try {
+        let userId = ALPHA_CONFIG.FALLBACK_USER_ID;
+        if (liff.isLoggedIn()) {
+          const profile = await liff.getProfile();
+          userId = profile.userId;
+          if (profile.pictureUrl) {
+            document.getElementById('user-avatar').src = profile.pictureUrl;
+          }
+        }
+
+        const profileRes = await fetch(`${ALPHA_CONFIG.WEB_APP_URL}?action=getUserProfile&userId=${encodeURIComponent(userId)}`);
+        const profileJson = await profileRes.json();
+        if (profileJson.status === 'success') {
+          const data = profileJson.data;
+          document.getElementById('emp-id').innerText = data.empId || '-';
+          document.getElementById('emp-name').innerText = data.name || '-';
+          document.getElementById('emp-department').innerText = data.department || '-';
+        }
+
+        const response = await fetch(`${ALPHA_CONFIG.WEB_APP_URL}?action=getLeaveHistory&userId=${encodeURIComponent(userId)}`);
+        const res = await response.json();
+
+        if (res.status === 'success') {
+          allHistoryList = res.data || [];
+          renderHistoryList();
+        } else {
+          allHistoryList = [];
+          renderHistoryList();
+        }
+      } catch (error) {
+        console.error("Fetch History Error:", error);
+        document.getElementById('history-container').innerHTML = `<p class="text-center text-rose-500 text-sm py-10">${translations[currentLang].errConnect}</p>`;
+      }
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById('history-container');
+      const t = translations[currentLang];
+
+      const filtered = currentFilter === 'all'
+        ? allHistoryList
+        : allHistoryList.filter(item => {
+            const st = (item.status || 'Pending');
+            if (currentFilter === 'Pending') return st !== 'Approved' && st !== 'Rejected';
+            return st === currentFilter;
+          });
+
+      document.getElementById('history-count').innerText = filtered.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-400 text-sm py-12">${t.empty}</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const lt = findLeaveType(item.leaveType);
+        let statusBadge = t.fPend;
+        let statusCls = 'bg-amber-50 text-amber-700 border-amber-200';
+        let dotCls = 'bg-amber-500 animate-pulse';
+        let barCls = 'bg-amber-400';
+
+        if (item.status === 'Approved') {
+          statusBadge = t.fApp;
+          statusCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          dotCls = 'bg-emerald-500';
+          barCls = 'bg-emerald-500';
+        } else if (item.status === 'Rejected') {
+          statusBadge = t.fRej;
+          statusCls = 'bg-rose-50 text-rose-700 border-rose-200';
+          dotCls = 'bg-rose-500';
+          barCls = 'bg-rose-500';
+        }
+
+        const hasAttachment = item.attachmentUrl && item.attachmentUrl.startsWith('http');
+        const attachContent = hasAttachment
+          ? `<a href="${item.attachmentUrl}" target="_blank" class="inline-flex items-center gap-1 text-blue-600 font-semibold hover:underline">${UI_ICONS.clip} ${t.viewDoc}</a>`
+          : `<button onclick="openUploadModal('${item.requestId}')" class="card-press inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-600 font-semibold hover:bg-blue-100">${UI_ICONS.upload} ${t.uploadLate}</button>`;
+
+        return `
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-4 pl-5 shadow-xs space-y-2.5 relative overflow-hidden">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 ${barCls}"></div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${renderDuotoneIcon(lt, 'w-8 h-8', 'rounded-lg')}
+                <span class="text-sm font-bold text-slate-800 truncate">${item.leaveType}</span>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${statusCls}">
+                <span class="w-1.5 h-1.5 rounded-full ${dotCls}"></span>
+                ${statusBadge}
+              </span>
+            </div>
+            <div class="text-sm text-slate-700 space-y-1 pl-10">
+              <div class="flex items-center gap-1.5"><span class="text-blue-500">${UI_ICONS.calendarSm}</span> ${item.startDate} ${t.to} ${item.endDate} (${item.totalDays} ${t.day})</div>
+              <div class="flex items-center gap-1.5 text-xs text-slate-600"><span class="text-slate-400">${UI_ICONS.note}</span> ${item.reason || '-'}</div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-400">${item.timestamp}</span>
+              <div>${attachContent}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openUploadModal(reqId) {
+      selectedRequestId = reqId;
+      document.getElementById('file-input').value = '';
+      document.getElementById('file-label').innerText = translations[currentLang].upHint;
+      const modal = document.getElementById('upload-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeUploadModal() {
+      const modal = document.getElementById('upload-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function onFileSelect(input) {
+      if (input.files && input.files.length > 0) {
+        document.getElementById('file-label').innerText = input.files[0].name;
+      }
+    }
+
+    async function submitLateAttachment() {
+      const fileInput = document.getElementById('file-input');
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert('กรุณาเลือกไฟล์หลักฐานที่ต้องการอัปโหลด');
+        return;
+      }
+
+      const file = fileInput.files[0];
+      const btnSubmit = document.getElementById('btn-upload-submit');
+      btnSubmit.innerText = translations[currentLang].sending;
+      btnSubmit.disabled = true;
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        const payload = {
+          action: 'uploadLateAttachment',
+          requestId: selectedRequestId,
+          fileName: file.name,
+          mimeType: file.type,
+          fileData: e.target.result
         };
 
-        function initLiff() {
-            liff.init({ liffId: LIFF_ID })
-                .then(() => {
-                    if (!liff.isLoggedIn()) {
-                        liff.login();
-                    } else {
-                        fetchLeaveHistory();
-                    }
-                })
-                .catch(err => {
-                    console.error("LIFF Init Error:", err);
-                    fetchLeaveHistory(); 
-                });
+        try {
+          const res = await fetch(ALPHA_CONFIG.WEB_APP_URL, {
+            method: 'POST',
+            body: JSON.stringify(payload)
+          });
+          const result = await res.json();
+
+          if (result.status === 'success') {
+            alert('แนบหลักฐานย้อนหลังเรียบร้อยแล้ว');
+            closeUploadModal();
+            fetchLeaveHistory();
+          } else {
+            alert('เกิดข้อผิดพลาด: ' + result.message);
+          }
+        } catch (err) {
+          console.error(err);
+          alert('ไม่สามารถอัปโหลดไฟล์ได้ กรุณาลองใหม่อีกครั้ง');
+        } finally {
+          btnSubmit.innerText = translations[currentLang].upload;
+          btnSubmit.disabled = false;
         }
+      };
+      reader.readAsDataURL(file);
+    }
 
-        async function fetchLeaveHistory() {
-            try {
-                let userId = "U5ac1f3e292b3bc29539113ef0fe92c52"; 
-                if (liff.isLoggedIn()) {
-                    const profile = await liff.getProfile();
-                    userId = profile.userId;
-                    if (profile.pictureUrl) {
-                        document.getElementById('user-avatar').src = profile.pictureUrl;
-                    }
-                }
-
-                const profileRes = await fetch(`${WEB_APP_URL}?action=getUserProfile&userId=${encodeURIComponent(userId)}`);
-                const profileJson = await profileRes.json();
-                if (profileJson.status === 'success') {
-                    const data = profileJson.data;
-                    document.getElementById('emp-id').innerText = data.empId || '-';
-                    document.getElementById('emp-name').innerText = data.name || '-';
-                    document.getElementById('emp-department').innerText = data.department || '-';
-                }
-
-                const response = await fetch(`${WEB_APP_URL}?action=getLeaveHistory&userId=${encodeURIComponent(userId)}`);
-                const res = await response.json();
-
-                if (res.status === 'success') {
-                    renderHistoryList(res.data);
-                } else {
-                    document.getElementById('history-container').innerHTML = `<p class="text-center text-slate-400 text-xs py-10">ยังไม่มีประวัติการยื่นใบลา</p>`;
-                }
-            } catch (error) {
-                console.error("Fetch History Error:", error);
-                document.getElementById('history-container').innerHTML = `<p class="text-center text-rose-500 text-xs py-10">ไม่สามารถเชื่อมต่อข้อมูลได้ กรุณาลองใหม่อีกครั้ง</p>`;
-            }
-        }
-
-        function renderHistoryList(historyList) {
-            const container = document.getElementById('history-container');
-            container.innerHTML = '';
-            document.getElementById('history-count').innerText = `${historyList.length} รายการ`;
-
-            if (historyList.length === 0) {
-                container.innerHTML = `<p class="text-center text-slate-400 text-xs py-10">ยังไม่มีประวัติการยื่นใบลา</p>`;
-                return;
-            }
-
-            historyList.forEach(item => {
-                let statusBadge = '';
-                let statusBg = '';
-                if (item.status === 'Approved') {
-                    statusBadge = 'อนุมัติแล้ว';
-                    statusBg = 'bg-emerald-50 text-emerald-600 border-emerald-200';
-                } else if (item.status === 'Rejected') {
-                    statusBadge = 'ไม่อนุมัติ';
-                    statusBg = 'bg-rose-50 text-rose-600 border-rose-200';
-                } else {
-                    statusBadge = 'รออนุมัติ';
-                    statusBg = 'bg-amber-50 text-amber-600 border-amber-200';
-                }
-
-                // เงื่อนไขตรวจสอบการแสดงผลหลักฐาน
-                let attachContent = '';
-                const hasAttachment = item.attachmentUrl && item.attachmentUrl.startsWith('http');
-
-                if (hasAttachment) {
-                    attachContent = `<a href="${item.attachmentUrl}" target="_blank" class="text-sky-600 underline text-[11px] font-medium"><i class="fa-solid fa-paperclip mr-1"></i>ดูหลักฐานแนบ</a>`;
-                } else {
-                    attachContent = `<button onclick="openUploadModal('${item.requestId}')" class="px-2.5 py-1 rounded-lg bg-brand/10 text-brand hover:bg-brand/20 font-semibold text-[11px] transition-all"><i class="fa-solid fa-cloud-arrow-up mr-1"></i>แนบหลักฐานย้อนหลัง</button>`;
-                }
-
-                const card = `
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-slate-800">${item.leaveType}</span>
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${statusBg}">${statusBadge}</span>
-                        </div>
-                        <div class="text-xs text-slate-600 space-y-1">
-                            <p><i class="fa-regular fa-calendar text-brand mr-1.5"></i><strong>วันที่ลา:</strong> ${item.startDate} ถึง ${item.endDate} (${item.totalDays} วัน)</p>
-                            <p><i class="fa-regular fa-comment-dots text-brand mr-1.5"></i><strong>เหตุผล:</strong> ${item.reason || '-'}</p>
-                        </div>
-                        <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                            <span class="text-slate-400">ยื่นเมื่อ: ${item.timestamp}</span>
-                            <div>${attachContent}</div>
-                        </div>
-                    </div>
-                `;
-                container.insertAdjacentHTML('beforeend', card);
-            });
-        }
-
-        function openUploadModal(reqId) {
-            selectedRequestId = reqId;
-            document.getElementById('file-input').value = '';
-            document.getElementById('upload-modal').classList.remove('hidden');
-        }
-
-        function closeUploadModal() {
-            document.getElementById('upload-modal').classList.add('hidden');
-        }
-
-        async function submitLateAttachment() {
-            const fileInput = document.getElementById('file-input');
-            if (!fileInput.files || fileInput.files.length === 0) {
-                alert('กรุณาเลือกไฟล์หลักฐานที่ต้องการอัปโหลด');
-                return;
-            }
-
-            const file = fileInput.files[0];
-            const btnSubmit = document.getElementById('btn-upload-submit');
-            btnSubmit.innerText = 'กำลังส่ง...';
-            btnSubmit.disabled = true;
-
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                const base64Data = e.target.result;
-                const payload = {
-                    action: 'uploadLateAttachment',
-                    requestId: selectedRequestId,
-                    fileName: file.name,
-                    mimeType: file.type,
-                    fileData: base64Data
-                };
-
-                try {
-                    const res = await fetch(WEB_APP_URL, {
-                        method: 'POST',
-                        body: JSON.stringify(payload)
-                    });
-                    const result = await res.json();
-
-                    if (result.status === 'success') {
-                        alert('แนบหลักฐานย้อนหลังเรียบร้อยแล้ว');
-                        closeUploadModal();
-                        fetchLeaveHistory(); // โหลดรายการใหม่
-                    } else {
-                        alert('เกิดข้อผิดพลาด: ' + result.message);
-                    }
-                } catch (err) {
-                    console.error(err);
-                    alert('ไม่สามารถอัปโหลดไฟล์ได้ กรุณาลองใหม่อีกครั้ง');
-                } finally {
-                    btnSubmit.innerText = 'อัปโหลด';
-                    btnSubmit.disabled = false;
-                }
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function goBack() {
-            window.location.href = 'main-leave.html'; 
-        }
-    </script>
+    function goBack() { window.location.href = 'main-leave.html'; }
+  </script>
 </body>
 </html>
