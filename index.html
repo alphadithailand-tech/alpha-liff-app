@@ -2,310 +2,218 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LINE LIFF App - Alpha D.I.</title>
-  <!-- โหลด LIFF SDK -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ALPHA D.I. — AIO-HR Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="common.js"></script>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Tahoma', 'Segoe UI', Geneva, Verdana, sans-serif;
+    body, button, input, select, textarea {
+      font-family: 'Google Sans', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-
-    body {
-      background-color: #f0f2f5;
-      display: flex;
-      justify-content: center;
+    .hero-pattern {
+      background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
     }
-
-    .container {
-      width: 100%;
-      max-width: 480px;
-      background-color: #ffffff;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    .shimmer-btn { position: relative; overflow: hidden; }
+    .shimmer-btn::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -120%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 3.5s infinite;
     }
-
-    /* Top Navigation Bar */
-    .header {
-      background-color: #ffffff;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 16px;
-      height: 64px;
-      border-bottom: 1px solid #e0e0e0;
+    @keyframes shimmer {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
     }
-
-    .user-name {
-      font-size: 15px;
-      font-weight: bold;
-      color: #333333;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 75%;
+    .card-press { transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease; }
+    .card-press:active { transform: scale(0.97); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
-    .profile-img {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      background-color: #e0e0e0;
-      border: 1px solid #ddd;
-    }
-
-    /* Banner Menu List */
-    .menu-container {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 12px;
-      background-color: #ffffff;
-    }
-
-    /* Slider Container */
-    .slider-wrapper {
-      position: relative;
-      width: 100%;
-      overflow: hidden;
-    }
-
-    .slider-track {
-      display: flex;
-      transition: transform 0.4s ease-in-out;
-      width: 100%;
-    }
-
-    .slide-item {
-      min-width: 100%;
-      box-sizing: border-box;
-    }
-
-    .slide-item img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .banner-btn {
-      width: 100%;
-      display: block;
-      border: none;
-      background: none;
-      cursor: pointer;
-      outline: none;
-      padding: 0;
-      text-align: center;
-    }
-
-    .banner-btn img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    /* ตกแต่งปุ่มเมนูหลักตรงกลางให้ขอบโค้งมน */
-    .rounded-banner {
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-    }
-
-    .rounded-banner img {
-      border-radius: 16px;
-    }
-
-    /* Indicator dots for slider */
-    .dots-container {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 0;
-      background-color: #ffffff;
-    }
-
-    .dot {
-      width: 6px;
-      height: 6px;
-      background-color: #cccccc;
-      border-radius: 50%;
-      opacity: 0.5;
-      cursor: pointer;
-      transition: background-color 0.3s, opacity 0.3s;
-    }
-
-    .dot.active {
-      opacity: 1;
-      background-color: #333333;
-    }
+    .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
   </style>
 </head>
-<body>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex justify-center items-start sm:items-center p-0 sm:p-4">
 
-  <div class="container">
-    <!-- Header ส่วนแสดงชื่อและรูปโปรไฟล์ LINE -->
-    <div class="header">
-      <div class="user-name" id="displayName">กำลังโหลดข้อมูลโปรไฟล์...</div>
-      <img src="https://via.placeholder.com/40" alt="Profile" class="profile-img" id="pictureUrl" style="display:none;">
+  <div class="w-full max-w-md bg-[#F4F7FB] min-h-screen sm:min-h-[844px] sm:rounded-[32px] shadow-2xl flex flex-col overflow-hidden relative border border-slate-200/80">
+
+    <!-- Aurora Header -->
+    <div class="bg-gradient-to-br from-[#06142E] via-[#0A2A66] to-[#0056D2] text-white px-5 pt-5 pb-7 rounded-b-[32px] shadow-xl relative overflow-hidden shrink-0">
+      <div class="absolute inset-0 hero-pattern opacity-60 pointer-events-none"></div>
+      <div class="absolute -top-12 -right-8 w-40 h-40 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none"></div>
+      <div class="relative z-10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="header-logo"></div>
+          <div class="min-w-0">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase text-cyan-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#06C755] animate-pulse"></span>
+              AIO-HR PORTAL
+            </span>
+            <div id="displayName" class="text-base font-bold text-white truncate">กำลังโหลดข้อมูลโปรไฟล์...</div>
+          </div>
+        </div>
+        <img src="https://via.placeholder.com/44" alt="Profile" id="pictureUrl" class="w-11 h-11 rounded-2xl object-cover border-2 border-white/60 shadow-md hidden shrink-0">
+      </div>
     </div>
 
-    <!-- รายการแบนเนอร์และเมนูหลัก -->
-    <div class="menu-container">
-      
-      <!-- News Image Slider (เลื่อนได้ 3 ภาพอัตโนมัติ / ปัดได้) -->
-      <div class="slider-wrapper" id="sliderWrapper">
-        <div class="slider-track" id="sliderTrack">
-          <!-- ภาพที่ 1 -->
-          <div class="slide-item">
-            <img src="https://lh3.googleusercontent.com/d/1moignFAul-hl7iOxA_FvBgvJks9I8xgW" alt="ข่าวสารประชาสัมพันธ์ 1">
+    <!-- Main Content -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-5 animate-fade-in">
+
+      <!-- News Image Slider -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-sm font-bold text-slate-700">ข่าวสารประชาสัมพันธ์</span>
+          <div class="flex gap-1.5" id="dotsContainer">
+            <button onclick="currentSlide(0)" class="dot h-2 w-6 rounded-full bg-blue-600 transition-all"></button>
+            <button onclick="currentSlide(1)" class="dot h-2 w-2 rounded-full bg-slate-300 transition-all"></button>
+            <button onclick="currentSlide(2)" class="dot h-2 w-2 rounded-full bg-slate-300 transition-all"></button>
           </div>
-          <!-- ภาพที่ 2 (สามารถเปลี่ยนลิงก์รูปภาพ Google Drive ตรงนี้ได้เลยครับ) -->
-          <div class="slide-item">
-            <img src="https://lh3.googleusercontent.com/d/1vxgRzWCX41T5QGq9ZrUDZ3OR4VFD5lm3" alt="ข่าวสารประชาสัมพันธ์ 2">
-          </div>
-          <!-- ภาพที่ 3 (สามารถเปลี่ยนลิงก์รูปภาพ Google Drive ตรงนี้ได้เลยครับ) -->
-          <div class="slide-item">
-            <img src="https://lh3.googleusercontent.com/d/17Jedr0upWS9GMBBnI3SsLHozSevcrKMZ" alt="ข่าวสารประชาสัมพันธ์ 3">
+        </div>
+
+        <div class="rounded-3xl overflow-hidden shadow-[0_12px_28px_-8px_rgba(0,86,210,0.28)] border border-slate-200/70 bg-white" id="sliderWrapper">
+          <div class="flex transition-transform duration-500 ease-out" id="sliderTrack">
+            <div class="min-w-full">
+              <img src="https://lh3.googleusercontent.com/d/1moignFAul-hl7iOxA_FvBgvJks9I8xgW" alt="ข่าวสารประชาสัมพันธ์ 1" class="w-full h-auto block">
+            </div>
+            <div class="min-w-full">
+              <img src="https://lh3.googleusercontent.com/d/1vxgRzWCX41T5QGq9ZrUDZ3OR4VFD5lm3" alt="ข่าวสารประชาสัมพันธ์ 2" class="w-full h-auto block">
+            </div>
+            <div class="min-w-full">
+              <img src="https://lh3.googleusercontent.com/d/17Jedr0upWS9GMBBnI3SsLHozSevcrKMZ" alt="ข่าวสารประชาสัมพันธ์ 3" class="w-full h-auto block">
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- จุดสไลด์ (Dots) 3 จุด -->
-      <div class="dots-container" id="dotsContainer">
-        <div class="dot active" onclick="currentSlide(0)"></div>
-        <div class="dot" onclick="currentSlide(1)"></div>
-        <div class="dot" onclick="currentSlide(2)"></div>
+      <!-- Bento Menu -->
+      <div class="space-y-3">
+        <!-- 1. Leave System (Primary Shimmer CTA) -->
+        <button onclick="window.location.href='main-leave.html'" class="card-press shimmer-btn w-full text-left bg-gradient-to-r from-[#0056D2] via-[#1366E0] to-[#2575FC] text-white rounded-3xl p-4 shadow-[0_10px_25px_-6px_rgba(0,86,210,0.45)] flex items-center gap-3.5 border border-blue-400/30">
+          <div id="icon-leave" class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 shadow-inner"></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-base font-bold">ระบบการลาหยุดพนักงาน</div>
+            <div class="text-xs text-blue-100 mt-0.5 truncate">ยื่นใบลา • เช็กโควตา • ประวัติย้อนหลัง</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-xl bg-white text-[#0056D2] text-xs font-extrabold shadow-xs shrink-0">OPEN</span>
+        </button>
+
+        <!-- 2 & 3. Bento 2-Col -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openLink('check_benefit')" class="card-press bg-white border border-slate-200/80 rounded-3xl p-4 text-left shadow-xs hover:border-blue-400 transition">
+            <div id="icon-benefit" class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center mb-2.5"></div>
+            <div class="text-sm font-bold text-slate-800 leading-snug">อายุงาน & ผลประโยชน์</div>
+            <div class="text-xs text-slate-500 mt-1 leading-snug">ตรวจสอบสวัสดิการพนักงาน</div>
+          </button>
+
+          <button onclick="openLink('download_banner')" class="card-press bg-white border border-slate-200/80 rounded-3xl p-4 text-left shadow-xs hover:border-blue-400 transition">
+            <div id="icon-docs" class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200/60 flex items-center justify-center mb-2.5"></div>
+            <div class="text-sm font-bold text-slate-800 leading-snug">ดาวน์โหลดเอกสาร</div>
+            <div class="text-xs text-slate-500 mt-1 leading-snug">แบบฟอร์มและคู่มือต่างๆ</div>
+          </button>
+        </div>
+
+        <!-- 4. Contact Admin -->
+        <button onclick="openLink('contact_admin')" class="card-press w-full bg-white border border-slate-200/80 rounded-3xl p-4 flex items-center gap-3.5 text-left shadow-xs hover:border-blue-400 transition">
+          <div id="icon-admin" class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center shrink-0"></div>
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-bold text-slate-800">ติดต่อผู้ดูแล (HR Support)</div>
+            <div class="text-xs text-slate-500 truncate">สอบถามข้อมูลหรือแจ้งปัญหาการใช้งาน</div>
+          </div>
+          <span id="icon-chevron"></span>
+        </button>
       </div>
 
-      <!-- 1. ปุ่มระบบการลาหยุดของพนักงาน (ขอบมน) -->
-      <button class="banner-btn rounded-banner" onclick="window.location.href='main-leave'">
-        <img src="https://lh3.googleusercontent.com/d/1FSeIfng-KVkKdNDHtzpBTFwhF5fEX5Ui" alt="ระบบการลาหยุดของพนักงาน">
-      </button>
-
-      <!-- 2. ปุ่มตรวจสอบอายุงานและผลประโยชน์ (ขอบมน) -->
-      <button class="banner-btn rounded-banner" onclick="openLink('check_benefit')">
-        <img src="https://lh3.googleusercontent.com/d/1qSO6gQe2nzIEQWq_R8uu258CEl7jNOex" alt="ตรวจสอบอายุงานและผลประโยชน์">
-      </button>
-
-      <!-- 3. ปุ่มดาวน์โหลดเอกสารต่างๆ (ขอบมน) -->
-      <button class="banner-btn rounded-banner" onclick="openLink('download_banner')">
-        <img src="https://lh3.googleusercontent.com/d/1DCe1MYRl0hyZ8gYMyie9Chi51EQ7dGHt" alt="ดาวน์โหลดเอกสารต่างๆ">
-      </button>
-
-      <!-- 4. ปุ่มติดต่อผู้ดูแล (ขอบมน) -->
-      <button class="banner-btn rounded-banner" onclick="openLink('contact_admin')">
-        <img src="https://lh3.googleusercontent.com/d/1H79Ahpt-MPNm3HR_WDHa08NpJwo4jbJ6" alt="ติดต่อผู้ดูแล">
-      </button>
-
-      <!-- Footer Banner (คนของเราคือพลังขององค์กร) -->
-      <div class="banner-btn" style="margin-top: 6px;">
-        <img src="https://lh3.googleusercontent.com/d/1ok2FxA1AQ5RaaCjCdodbJlZ3ObjrMNyV" alt="คนของเราคือพลังขององค์กร">
+      <!-- Footer Banner -->
+      <div class="rounded-2xl overflow-hidden border border-slate-200/70 shadow-xs">
+        <img src="https://lh3.googleusercontent.com/d/1ok2FxA1AQ5RaaCjCdodbJlZ3ObjrMNyV" alt="คนของเราคือพลังขององค์กร" class="w-full h-auto block">
       </div>
+    </div>
 
+    <!-- Modal Toast -->
+    <div id="info-modal" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-3xl p-5 max-w-xs w-full shadow-2xl text-center space-y-3 animate-fade-in">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 border border-blue-200/60 flex items-center justify-center mx-auto" id="modal-icon"></div>
+        <h3 id="modal-title" class="text-base font-bold text-slate-800">กำลังพัฒนา</h3>
+        <p id="modal-desc" class="text-sm text-slate-500">ระบบส่วนนี้อยู่ระหว่างการพัฒนา</p>
+        <button onclick="closeInfoModal()" class="card-press w-full py-2.5 rounded-2xl bg-[#0056D2] text-white text-sm font-bold">ตกลง</button>
+      </div>
     </div>
   </div>
 
   <script>
-    // LIFF ID ของคุณ
-    const MY_LIFF_ID = '2012053598-ClINT0ab';
-
     document.addEventListener("DOMContentLoaded", function() {
-      initializeLiff(MY_LIFF_ID);
+      document.getElementById('header-logo').innerHTML = renderCompanyLogoBadge('w-12 h-12', 'rounded-2xl');
+      document.getElementById('icon-leave').innerHTML = UI_ICONS.calendar;
+      document.getElementById('icon-benefit').innerHTML = UI_ICONS.award;
+      document.getElementById('icon-docs').innerHTML = UI_ICONS.doc;
+      document.getElementById('icon-admin').innerHTML = UI_ICONS.chat;
+      document.getElementById('icon-chevron').innerHTML = UI_ICONS.chevron;
+      document.getElementById('modal-icon').innerHTML = UI_ICONS.info;
+
+      initializeLiff(ALPHA_CONFIG.LIFF_ID);
       initSlider();
     });
 
-    // --- ส่วนจัดการ Image Slider ---
     let currentIndex = 0;
     const totalSlides = 3;
     let slideInterval;
+    let touchStartX = 0;
+    let touchEndX = 0;
 
     function initSlider() {
       const wrapper = document.getElementById('sliderWrapper');
-      
-      // ตั้งเวลาเลื่อนภาพอัตโนมัติทุกๆ 5 วินาที
       startAutoSlide();
-
-      // รองรับการปัดหน้าจอ (Touch Swipe) บนมือถือ
-      let touchStartX = 0;
-      let touchEndX = 0;
 
       wrapper.addEventListener('touchstart', (e) => {
         touchStartX = e.changedTouches[0].screenX;
-        stopAutoSlide(); // หยุดชั่วคราวเมื่อผู้ใช้กำลังสัมผัส
-      }, {passive: true});
+        stopAutoSlide();
+      }, { passive: true });
 
       wrapper.addEventListener('touchend', (e) => {
         touchEndX = e.changedTouches[0].screenX;
         handleSwipe();
-        startAutoSlide(); // เริ่มจับเวลาต่อหลังปัดเสร็จ
-      }, {passive: true});
+        startAutoSlide();
+      }, { passive: true });
     }
 
     function handleSwipe() {
-      if (touchEndX < touchStartX - 50) {
-        // ปัดซ้าย -> ไปภาพถัดไป
-        nextSlide();
-      }
-      if (touchEndX > touchStartX + 50) {
-        // ปัดขวา -> ไปภาพก่อนหน้า
-        prevSlide();
-      }
+      if (touchEndX < touchStartX - 50) nextSlide();
+      if (touchEndX > touchStartX + 50) prevSlide();
     }
 
     function showSlide(index) {
-      if (index >= totalSlides) {
-        currentIndex = 0;
-      } else if (index < 0) {
-        currentIndex = totalSlides - 1;
-      } else {
-        currentIndex = index;
-      }
+      if (index >= totalSlides) currentIndex = 0;
+      else if (index < 0) currentIndex = totalSlides - 1;
+      else currentIndex = index;
 
-      const track = document.getElementById('sliderTrack');
-      track.style.transform = `translateX(-${currentIndex * 100}%)`;
-
-      // อัปเดตจุด Indicator Dots
+      document.getElementById('sliderTrack').style.transform = `translateX(-${currentIndex * 100}%)`;
       const dots = document.querySelectorAll('.dot');
       dots.forEach((dot, i) => {
-        dot.classList.toggle('active', i === currentIndex);
+        dot.className = i === currentIndex
+          ? 'dot h-2 w-6 rounded-full bg-blue-600 transition-all'
+          : 'dot h-2 w-2 rounded-full bg-slate-300 transition-all';
       });
     }
 
-    function nextSlide() {
-      showSlide(currentIndex + 1);
-    }
-
-    function prevSlide() {
-      showSlide(currentIndex - 1);
-    }
-
+    function nextSlide() { showSlide(currentIndex + 1); }
+    function prevSlide() { showSlide(currentIndex - 1); }
     function currentSlide(index) {
       showSlide(index);
       stopAutoSlide();
-      startAutoSrcTimer();
-    }
-
-    function startAutoSlide() {
-      slideInterval = setInterval(() => {
-        nextSlide();
-      }, 5000); // ทุกๆ 5 วินาที
-    }
-
-    function stopAutoSlide() {
-      clearInterval(slideInterval);
-    }
-
-    function startAutoSrcTimer() {
       startAutoSlide();
     }
+    function startAutoSlide() { slideInterval = setInterval(nextSlide, 5000); }
+    function stopAutoSlide() { clearInterval(slideInterval); }
 
-    // --- ส่วนจัดการ LINE LIFF Profile ---
     function initializeLiff(liffId) {
       liff.init({ liffId: liffId })
         .then(() => {
@@ -317,7 +225,7 @@
         })
         .catch((err) => {
           console.error('LIFF Initialization failed', err);
-          document.getElementById('displayName').innerText = 'ไม่สามารถเชื่อมต่อ LIFF ได้';
+          document.getElementById('displayName').innerText = 'ALPHA D.I. Guest';
         });
     }
 
@@ -330,7 +238,7 @@
           if (profile.pictureUrl) {
             const imgEl = document.getElementById('pictureUrl');
             imgEl.src = profile.pictureUrl;
-            imgEl.style.display = 'block';
+            imgEl.classList.remove('hidden');
           }
         })
         .catch((err) => {
@@ -340,20 +248,22 @@
     }
 
     function openLink(menuType) {
-      switch(menuType) {
-        case 'leave_system':
-          alert('เปิดหน้า: ระบบการลาหยุดของพนักงาน');
-          break;
-        case 'check_benefit':
-          alert('เปิดหน้า: ตรวจสอบอายุงานและผลประโยชน์');
-          break;
-        case 'download_banner':
-          alert('เปิดหน้า:ดาวน์โหลดเอกสารต่างๆ');
-          break;
-        case 'contact_admin':
-          alert('เปิดหน้า: ติดต่อผู้ดูแล');
-          break;
-      }
+      const titles = {
+        check_benefit: 'ตรวจสอบอายุงานและผลประโยชน์',
+        download_banner: 'ดาวน์โหลดเอกสารต่างๆ',
+        contact_admin: 'ติดต่อผู้ดูแล (HR)'
+      };
+      document.getElementById('modal-title').innerText = titles[menuType] || 'แจ้งเตือน';
+      document.getElementById('modal-desc').innerText = 'ระบบส่วนนี้อยู่ระหว่างการพัฒนา ขออภัยในความไม่สะดวกครับ';
+      const modal = document.getElementById('info-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeInfoModal() {
+      const modal = document.getElementById('info-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
   </script>
 </body>
