@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="page-title">ตรวจสอบวันลาคงเหลือพนักงาน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="common.js"></script>
+  <style>
+    body, button, input, select, textarea {
+      font-family: 'Google Sans', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero-pattern {
+      background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .card-press { transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1); }
+    .card-press:active { transform: scale(0.97); }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex justify-center items-start sm:items-center p-0 sm:p-4">
+
+  <div class="w-full max-w-md bg-[#F4F7FB] min-h-screen sm:h-[844px] sm:rounded-[32px] shadow-2xl flex flex-col overflow-hidden relative border border-slate-200/80">
+
+    <!-- Unified Aurora Top Bar -->
+    <div class="bg-gradient-to-br from-[#06142E] via-[#0A2A66] to-[#0056D2] text-white px-4 pt-4 pb-5 rounded-b-[28px] shadow-lg relative overflow-hidden shrink-0">
+      <div class="absolute inset-0 hero-pattern opacity-60 pointer-events-none"></div>
+      <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-cyan-400/20 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="goBack()" class="card-press inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-xs font-semibold">
+            <span id="back-icon"></span>
+            <span id="back-label">กลับ</span>
+          </button>
+          <h1 id="header-title" class="text-base font-bold tracking-tight truncate">วันลาคงเหลือพนักงาน</h1>
+          <button id="lang-cycle-btn" onclick="cycleLanguage()" class="card-press px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 text-xs font-bold uppercase">
+            TH
+          </button>
+        </div>
+
+        <!-- Logged-in Supervisor Info -->
+        <div class="flex items-center gap-3 pt-1">
+          <img id="user-avatar" src="https://via.placeholder.com/150" alt="Profile" class="w-11 h-11 rounded-xl object-cover border-2 border-white/70 shadow bg-slate-800 shrink-0">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <h2 id="sup-name" class="text-sm font-bold text-white truncate">กำลังตรวจสอบสิทธิ์...</h2>
+              <span id="sup-role-badge" class="hidden px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-200 text-[10px] font-bold border border-cyan-300/30 shrink-0">Supervisor</span>
+            </div>
+            <p class="text-xs text-blue-100 truncate">
+              <span id="lbl-emp-id">รหัส</span>: <strong id="sup-emp-id" class="text-white">-</strong> • <span id="sup-department">-</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Summary KPI Strip -->
+        <div id="kpi-strip" class="grid grid-cols-3 gap-2 pt-2 border-t border-white/15 text-center">
+          <div class="bg-white/10 backdrop-blur-md rounded-xl p-2 border border-white/15">
+            <p id="lbl-stat-total" class="text-[11px] text-blue-100 truncate">พนักงานทั้งหมด</p>
+            <p id="stat-total" class="text-xl font-extrabold text-white leading-tight mt-0.5">-</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md rounded-xl p-2 border border-white/15">
+            <p id="lbl-stat-avg" class="text-[11px] text-blue-100 truncate">เฉลี่ยพักร้อน</p>
+            <p id="stat-avg" class="text-xl font-extrabold text-cyan-300 leading-tight mt-0.5">-</p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md rounded-xl p-2 border border-white/15">
+            <p id="lbl-stat-low" class="text-[11px] text-blue-100 truncate">เหลือน้อย (≤2)</p>
+            <p id="stat-low" class="text-xl font-extrabold text-amber-300 leading-tight mt-0.5">-</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <div class="flex-1 overflow-y-auto p-4 space-y-3 pb-8">
+
+      <!-- Search & Filters -->
+      <div id="filter-controls" class="hidden space-y-2">
+        <div class="relative">
+          <input id="search-input" type="text" oninput="renderEmployeeList()" placeholder="ค้นหาชื่อ, รหัสพนักงาน หรือตำแหน่ง..." class="w-full pl-9 pr-3 py-2.5 text-xs rounded-2xl bg-white border border-slate-200/90 text-slate-800 placeholder-slate-400 shadow-xs focus:outline-none focus:border-[#0056D2]" />
+          <span id="search-icon" class="text-slate-400 absolute left-3 top-2.5 pointer-events-none"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="dept-select" onchange="renderEmployeeList()" class="px-3 py-2 text-xs font-medium rounded-xl bg-white border border-slate-200/90 text-slate-700 shadow-xs focus:outline-none focus:border-[#0056D2]">
+            <option value="ALL">ทุกแผนก</option>
+          </select>
+          <select id="sort-select" onchange="renderEmployeeList()" class="px-3 py-2 text-xs font-medium rounded-xl bg-white border border-slate-200/90 text-slate-700 shadow-xs focus:outline-none focus:border-[#0056D2]">
+            <option value="name">เรียงตามชื่อ (A-Z)</option>
+            <option value="al_asc">พักร้อนเหลือน้อยสุด</option>
+            <option value="al_desc">พักร้อนเหลือมากสุด</option>
+            <option value="empId">เรียงตามรหัสพนักงาน</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between px-1">
+          <span id="result-count" class="text-xs font-semibold text-slate-500"></span>
+          <span id="lbl-tap-hint" class="text-[11px] text-slate-400">แตะรายชื่อเพื่อดูครบ 11 ประเภท</span>
+        </div>
+      </div>
+
+      <!-- Employee List / Loading / Status Container -->
+      <div id="employee-list" class="space-y-2.5">
+        <div class="text-center py-12 text-slate-400 text-sm" id="loading-text">กำลังตรวจสอบสิทธิ์และดึงข้อมูล...</div>
+      </div>
+
+    </div>
+
+    <!-- Employee 11-Type Detail Modal / Bottom Sheet -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-950/50 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4" onclick="handleModalBackdrop(event)">
+      <div class="bg-[#F4F7FB] w-full max-w-md rounded-t-[28px] sm:rounded-[28px] max-h-[88vh] flex flex-col overflow-hidden shadow-2xl animate-fade-in">
+        <!-- Modal Header -->
+        <div class="bg-gradient-to-br from-[#06142E] via-[#0A2A66] to-[#0056D2] text-white px-4 pt-4 pb-4 shrink-0">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="modal-avatar" class="w-11 h-11 rounded-xl bg-white/15 border border-white/30 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                --
+              </div>
+              <div class="min-w-0">
+                <h3 id="modal-emp-name" class="text-base font-bold text-white truncate">-</h3>
+                <p id="modal-emp-meta" class="text-xs text-blue-100 truncate mt-0.5">-</p>
+              </div>
+            </div>
+            <button onclick="closeEmployeeModal()" class="card-press w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0" aria-label="Close">
+              <span id="modal-close-icon"></span>
+            </button>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-white/15 flex items-center justify-between">
+            <span id="lbl-modal-main" class="text-xs text-blue-100">วันลาหลักคงเหลือรวม (พักร้อน/กิจ/ป่วย)</span>
+            <span class="text-lg font-extrabold text-cyan-300">
+              <span id="modal-main-total">-</span> <span id="lbl-modal-day" class="text-xs font-normal text-blue-100">วัน</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- 11 Quota Cards -->
+        <div id="modal-quota-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const translations = {
+      th: {
+        back: 'กลับ',
+        title: 'วันลาคงเหลือพนักงาน',
+        empId: 'รหัส',
+        statTotal: 'พนักงานทั้งหมด',
+        statAvg: 'เฉลี่ยพักร้อน',
+        statLow: 'เหลือน้อย (≤2)',
+        searchPlaceholder: 'ค้นหาชื่อ, รหัสพนักงาน หรือตำแหน่ง...',
+        allDept: 'ทุกแผนก (ทั้งหมด)',
+        sortName: 'เรียงตามชื่อ (A-Z)',
+        sortAlAsc: 'พักร้อนเหลือน้อยสุด',
+        sortAlDesc: 'พักร้อนเหลือมากสุด',
+        sortEmpId: 'เรียงตามรหัสพนักงาน',
+        tapHint: 'แตะรายชื่อเพื่อดูครบ 11 ประเภท',
+        showingPrefix: 'แสดง',
+        personUnit: 'คน',
+        alShort: 'พักร้อน',
+        plShort: 'ลากิจ',
+        slShort: 'ลาป่วย',
+        day: 'วัน',
+        used: 'ใช้ไป',
+        of: 'จาก',
+        modalMain: 'วันลาหลักคงเหลือรวม (พักร้อน/กิจ/ป่วย)',
+        loading: 'กำลังตรวจสอบสิทธิ์และดึงข้อมูล...',
+        noMatch: 'ไม่พบข้อมูลพนักงานที่ตรงกับเงื่อนไข',
+        accessDeniedTitle: 'ไม่มีสิทธิ์เข้าถึงหน้านี้',
+        accessDeniedDesc: 'หน้านี้สำหรับหัวหน้างาน/ผู้ได้รับอนุญาตเท่านั้น หากต้องการสิทธิ์กรุณาติดต่อฝ่ายบุคคล (HR)',
+        backToMain: 'กลับหน้าเมนูการลา',
+        errBackendTitle: 'ไม่สามารถดึงข้อมูลพนักงานได้',
+        errBackendDesc: 'กรุณาตรวจสอบการเชื่อมต่อ หรืออัปเดต Google Apps Script เพื่อรองรับ action=getAllEmployeeBalances',
+        retry: 'ลองใหม่อีกครั้ง'
+      },
+      en: {
+        back: 'Back',
+        title: 'Employee Leave Balances',
+        empId: 'ID',
+        statTotal: 'Total Staff',
+        statAvg: 'Avg Annual',
+        statLow: 'Low (≤2d)',
+        searchPlaceholder: 'Search name, Emp ID, or position...',
+        allDept: 'All Departments',
+        sortName: 'Sort by Name (A-Z)',
+        sortAlAsc: 'Annual Leave (Lowest)',
+        sortAlDesc: 'Annual Leave (Highest)',
+        sortEmpId: 'Sort by Emp ID',
+        tapHint: 'Tap an employee for all 11 types',
+        showingPrefix: 'Showing',
+        personUnit: 'staff',
+        alShort: 'Annual',
+        plShort: 'Personal',
+        slShort: 'Sick',
+        day: 'd',
+        used: 'Used',
+        of: 'of',
+        modalMain: 'Main Leave Balance (AL/PL/SL)',
+        loading: 'Verifying access and loading data...',
+        noMatch: 'No matching employees found',
+        accessDeniedTitle: 'Access Denied',
+        accessDeniedDesc: 'This view is restricted to authorized supervisors only. Please contact HR if you need access.',
+        backToMain: 'Back to Leave Menu',
+        errBackendTitle: 'Unable to load employee balances',
+        errBackendDesc: 'Please check your connection or verify Google Apps Script supports action=getAllEmployeeBalances.',
+        retry: 'Try Again'
+      },
+      jp: {
+        back: '戻る',
+        title: '社員別休暇残日数一覧',
+        empId: '社員ID',
+        statTotal: '全社員数',
+        statAvg: '平均有給残',
+        statLow: '残少 (≤2日)',
+        searchPlaceholder: '氏名・社員ID・役職で検索...',
+        allDept: 'すべての部署',
+        sortName: '氏名順 (A-Z)',
+        sortAlAsc: '有給残が少ない順',
+        sortAlDesc: '有給残が多い順',
+        sortEmpId: '社員ID順',
+        tapHint: 'タップして11種類の詳細を表示',
+        showingPrefix: '表示中:',
+        personUnit: '名',
+        alShort: '有給',
+        plShort: '私用',
+        slShort: '病気',
+        day: '日',
+        used: '使用',
+        of: '/',
+        modalMain: '主要休暇残日数合計 (有給/私用/病気)',
+        loading: '権限を確認しデータを読み込み中...',
+        noMatch: '該当する社員が見つかりません',
+        accessDeniedTitle: 'アクセス権限がありません',
+        accessDeniedDesc: 'この画面は権限を持つ上長のみ閲覧可能です。権限が必要な場合は人事部へご連絡ください。',
+        backToMain: '休暇メニューに戻る',
+        errBackendTitle: '社員データを取得できませんでした',
+        errBackendDesc: '接続を確認するか、Google Apps Script が action=getAllEmployeeBalances に対応しているか確認してください。',
+        retry: '再試行'
+      }
+    };
+
+    let currentLang = getSavedLang();
+    let allEmployees = [];
+    let filteredEmployees = [];
+    let selectedEmployee = null;
+    let viewState = 'loading'; // 'loading' | 'ready' | 'denied' | 'error'
+    let lastErrorDetail = '';
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      setSavedLang(lang);
+      const t = translations[lang];
+
+      document.getElementById('lang-cycle-btn').innerText = lang.toUpperCase();
+      document.getElementById('back-label').innerText = t.back;
+      document.getElementById('page-title').innerText = t.title;
+      document.title = t.title;
+      document.getElementById('header-title').innerText = t.title;
+      document.getElementById('lbl-emp-id').innerText = t.empId;
+      document.getElementById('lbl-stat-total').innerText = t.statTotal;
+      document.getElementById('lbl-stat-avg').innerText = t.statAvg;
+      document.getElementById('lbl-stat-low').innerText = t.statLow;
+      document.getElementById('search-input').placeholder = t.searchPlaceholder;
+      document.getElementById('lbl-tap-hint').innerText = t.tapHint;
+      document.getElementById('lbl-modal-main').innerText = t.modalMain;
+      document.getElementById('lbl-modal-day').innerText = t.day;
+
+      const deptSelect = document.getElementById('dept-select');
+      if (deptSelect.options.length > 0) {
+        deptSelect.options[0].text = t.allDept;
+      }
+
+      const sortSelect = document.getElementById('sort-select');
+      sortSelect.options[0].text = t.sortName;
+      sortSelect.options[1].text = t.sortAlAsc;
+      sortSelect.options[2].text = t.sortAlDesc;
+      sortSelect.options[3].text = t.sortEmpId;
+
+      if (viewState === 'loading') {
+        const loadingEl = document.getElementById('loading-text');
+        if (loadingEl) loadingEl.innerText = t.loading;
+      } else if (viewState === 'ready') {
+        renderEmployeeList();
+        if (selectedEmployee) renderModalQuotas(selectedEmployee);
+      } else if (viewState === 'denied') {
+        renderAccessDenied();
+      } else if (viewState === 'error') {
+        renderErrorState(lastErrorDetail);
+      }
+    }
+
+    function cycleLanguage() {
+      const order = ['th', 'en', 'jp'];
+      applyLanguage(order[(order.indexOf(currentLang) + 1) % 3]);
+    }
+
+    window.onload = function() {
+      document.getElementById('back-icon').innerHTML = UI_ICONS.back;
+      document.getElementById('search-icon').innerHTML = UI_ICONS.search;
+      document.getElementById('modal-close-icon').innerHTML = UI_ICONS.close;
+      applyLanguage(currentLang);
+      initLiff();
+    };
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeEmployeeModal();
+    });
+
+    function initLiff() {
+      liff.init({ liffId: ALPHA_CONFIG.LIFF_ID })
+        .then(() => {
+          if (!liff.isLoggedIn()) {
+            liff.login();
+          } else {
+            loadSupervisorPortal();
+          }
+        })
+        .catch(err => {
+          console.error('LIFF Init Error:', err);
+          loadSupervisorPortal();
+        });
+    }
+
+    async function loadSupervisorPortal() {
+      viewState = 'loading';
+      document.getElementById('employee-list').innerHTML = `<div class="text-center py-12 text-slate-400 text-sm" id="loading-text">${translations[currentLang].loading}</div>`;
+
+      try {
+        let userId = ALPHA_CONFIG.FALLBACK_USER_ID;
+        if (typeof liff !== 'undefined' && liff.isLoggedIn()) {
+          const profile = await liff.getProfile();
+          userId = profile.userId;
+          if (profile.pictureUrl) {
+            document.getElementById('user-avatar').src = profile.pictureUrl;
+          }
+        }
+
+        const profileRes = await fetch(`${ALPHA_CONFIG.WEB_APP_URL}?action=getUserProfile&userId=${encodeURIComponent(userId)}`);
+        const profileJson = await profileRes.json();
+
+        if (profileJson.status !== 'success' || !profileJson.data) {
+          renderAccessDenied();
+          return;
+        }
+
+        const me = profileJson.data;
+        document.getElementById('sup-name').innerText = me.name || '-';
+        document.getElementById('sup-emp-id').innerText = me.empId || '-';
+        document.getElementById('sup-department').innerText = me.department || '-';
+
+        if (!isAuthorizedSupervisor(me)) {
+          renderAccessDenied();
+          return;
+        }
+
+        document.getElementById('sup-role-badge').classList.remove('hidden');
+
+        const teamRes = await fetch(`${ALPHA_CONFIG.WEB_APP_URL}?action=getAllEmployeeBalances&userId=${encodeURIComponent(userId)}`);
+        const teamJson = await teamRes.json();
+
+        if (teamJson.status !== 'success' || !Array.isArray(teamJson.data)) {
+          renderErrorState(teamJson.message || '');
+          return;
+        }
+
+        allEmployees = teamJson.data.map(normalizeEmployeeRecord);
+        populateDepartmentOptions(allEmployees);
+        updateKpiSummary(allEmployees);
+
+        viewState = 'ready';
+        document.getElementById('filter-controls').classList.remove('hidden');
+        renderEmployeeList();
+      } catch (err) {
+        console.error('Supervisor Portal Error:', err);
+        renderErrorState(err.message || '');
+      }
+    }
+
+    function normalizeEmployeeRecord(raw) {
+      const normalized = { ...raw };
+      normalized.empId = raw.empId || '-';
+      normalized.name = raw.name || '-';
+      normalized.position = raw.position || '-';
+      normalized.department = raw.department || raw.dept || '-';
+
+      if (raw.quotas && typeof raw.quotas === 'object') {
+        LEAVE_TYPES.forEach(lt => {
+          if (normalized[lt.quotaKey] === undefined) {
+            normalized[lt.quotaKey] = raw.quotas[lt.code] ?? raw.quotas[lt.quotaKey] ?? 0;
+          }
+        });
+      }
+      return normalized;
+    }
+
+    function populateDepartmentOptions(employees) {
+      const deptSelect = document.getElementById('dept-select');
+      const currentVal = deptSelect.value || 'ALL';
+      const depts = Array.from(new Set(employees.map(e => e.department).filter(d => d && d !== '-'))).sort();
+
+      deptSelect.innerHTML = `<option value="ALL">${escapeHtml(translations[currentLang].allDept)}</option>` +
+        depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+
+      if (depts.includes(currentVal)) {
+        deptSelect.value = currentVal;
+      }
+    }
+
+    function updateKpiSummary(employees) {
+      const count = employees.length;
+      const sumAl = employees.reduce((sum, e) => sum + (parseFloat(e.quotaAL || 0) || 0), 0);
+      const avgAl = count > 0 ? (sumAl / count).toFixed(1) : '0';
+      const lowAl = employees.filter(e => (parseFloat(e.quotaAL || 0) || 0) <= 2).length;
+
+      document.getElementById('stat-total').innerText = count;
+      document.getElementById('stat-avg').innerText = avgAl;
+      document.getElementById('stat-low').innerText = lowAl;
+    }
+
+    function renderEmployeeList() {
+      const t = translations[currentLang];
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const deptFilter = document.getElementById('dept-select').value;
+      const sortBy = document.getElementById('sort-select').value;
+
+      filteredEmployees = allEmployees.filter(emp => {
+        const matchDept = deptFilter === 'ALL' || emp.department === deptFilter;
+        const matchQuery = !q ||
+          emp.name.toLowerCase().includes(q) ||
+          emp.empId.toLowerCase().includes(q) ||
+          emp.position.toLowerCase().includes(q) ||
+          emp.department.toLowerCase().includes(q);
+        return matchDept && matchQuery;
+      });
+
+      if (sortBy === 'al_asc') {
+        filteredEmployees.sort((a, b) => (parseFloat(a.quotaAL || 0) || 0) - (parseFloat(b.quotaAL || 0) || 0));
+      } else if (sortBy === 'al_desc') {
+        filteredEmployees.sort((a, b) => (parseFloat(b.quotaAL || 0) || 0) - (parseFloat(a.quotaAL || 0) || 0));
+      } else if (sortBy === 'empId') {
+        filteredEmployees.sort((a, b) => String(a.empId).localeCompare(String(b.empId)));
+      } else {
+        filteredEmployees.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+      }
+
+      document.getElementById('result-count').innerText = `${t.showingPrefix} ${filteredEmployees.length} ${t.personUnit}`;
+
+      const container = document.getElementById('employee-list');
+      if (!filteredEmployees.length) {
+        container.innerHTML = `<div class="bg-white border border-slate-200/80 rounded-2xl p-8 text-center text-xs text-slate-400">${t.noMatch}</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredEmployees.map((emp, idx) => {
+        const al = parseFloat(emp.quotaAL || 0) || 0;
+        const pl = parseFloat(emp.quotaPL || 0) || 0;
+        const sl = parseFloat(emp.quotaSL || 0) || 0;
+        const isLowAl = al <= 2;
+        const initials = getInitials(emp.name);
+
+        return `
+          <button type="button" onclick="openEmployeeModal(${idx})" class="card-press w-full text-left bg-white border border-slate-200/80 hover:border-blue-400 rounded-2xl p-3.5 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0A2A66] to-[#0056D2] text-white text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+                  ${escapeHtml(initials)}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(emp.name)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(emp.empId)} • ${escapeHtml(emp.position)}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-semibold border border-slate-200/70 max-w-[90px] truncate">${escapeHtml(emp.department)}</span>
+                ${UI_ICONS.chevron}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="rounded-xl py-1.5 px-1 border ${isLowAl ? 'bg-amber-50 border-amber-200' : 'bg-sky-50/80 border-sky-200/70'}">
+                <div class="text-[10px] text-slate-500">${t.alShort}</div>
+                <div class="text-sm font-extrabold ${isLowAl ? 'text-amber-600' : 'text-[#0056D2]'}">${al} <span class="text-[10px] font-normal text-slate-500">${t.day}</span></div>
+              </div>
+              <div class="rounded-xl py-1.5 px-1 bg-orange-50/80 border border-orange-200/70">
+                <div class="text-[10px] text-slate-500">${t.plShort}</div>
+                <div class="text-sm font-extrabold text-amber-600">${pl} <span class="text-[10px] font-normal text-slate-500">${t.day}</span></div>
+              </div>
+              <div class="rounded-xl py-1.5 px-1 bg-emerald-50/80 border border-emerald-200/70">
+                <div class="text-[10px] text-slate-500">${t.slShort}</div>
+                <div class="text-sm font-extrabold text-emerald-600">${sl} <span class="text-[10px] font-normal text-slate-500">${t.day}</span></div>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getInitials(name) {
+      const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return '--';
+      return parts.slice(0, 2).map(p => p[0]).join('').toUpperCase();
+    }
+
+    function openEmployeeModal(idx) {
+      const emp = filteredEmployees[idx];
+      if (!emp) return;
+      selectedEmployee = emp;
+
+      document.getElementById('modal-avatar').innerText = getInitials(emp.name);
+      document.getElementById('modal-emp-name').innerText = emp.name;
+      document.getElementById('modal-emp-meta').innerText = `${emp.empId} • ${emp.position} • ${emp.department}`;
+
+      const al = parseFloat(emp.quotaAL || 0) || 0;
+      const pl = parseFloat(emp.quotaPL || 0) || 0;
+      const sl = parseFloat(emp.quotaSL || 0) || 0;
+      document.getElementById('modal-main-total').innerText = Math.round((al + pl + sl) * 10) / 10;
+
+      renderModalQuotas(emp);
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderModalQuotas(emp) {
+      const t = translations[currentLang];
+      document.getElementById('modal-quota-list').innerHTML = LEAVE_TYPES.map(lt => {
+        const { remain, baseTotal, used, pct } = getLeaveQuotaMetrics(lt, emp);
+        return `
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-3 shadow-xs flex items-center gap-3">
+            ${renderDuotoneIcon(lt, 'w-10 h-10', 'rounded-xl')}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between mb-1.5 gap-2">
+                <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(lt[currentLang])}</span>
+                <span class="text-[11px] text-slate-500 shrink-0">${t.used} ${used} ${t.of} ${baseTotal}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="${lt.bar} h-full rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+            <div class="text-right shrink-0 pl-2.5 border-l border-slate-100 min-w-[50px]">
+              <div class="text-lg font-extrabold text-[#0056D2] leading-none">${remain}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${t.day}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function closeEmployeeModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      selectedEmployee = null;
+    }
+
+    function handleModalBackdrop(event) {
+      if (event.target.id === 'detail-modal') {
+        closeEmployeeModal();
+      }
+    }
+
+    function renderAccessDenied() {
+      viewState = 'denied';
+      const t = translations[currentLang];
+      document.getElementById('filter-controls').classList.add('hidden');
+      document.getElementById('kpi-strip').classList.add('hidden');
+      document.getElementById('employee-list').innerHTML = `
+        <div class="bg-white border border-rose-200 rounded-3xl p-6 text-center space-y-3 shadow-xs mt-2">
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-200/70 flex items-center justify-center mx-auto">
+            ${UI_ICONS.shield}
+          </div>
+          <h3 class="text-base font-bold text-slate-800">${t.accessDeniedTitle}</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">${t.accessDeniedDesc}</p>
+          <button onclick="goBack()" class="card-press w-full py-2.5 rounded-2xl bg-[#0056D2] text-white text-xs font-bold shadow-sm">
+            ${t.backToMain}
+          </button>
+        </div>
+      `;
+    }
+
+    function renderErrorState(detail) {
+      viewState = 'error';
+      lastErrorDetail = detail;
+      const t = translations[currentLang];
+      document.getElementById('filter-controls').classList.add('hidden');
+      document.getElementById('employee-list').innerHTML = `
+        <div class="bg-white border border-amber-200 rounded-3xl p-6 text-center space-y-3 shadow-xs mt-2">
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center mx-auto">
+            ${UI_ICONS.info}
+          </div>
+          <h3 class="text-base font-bold text-slate-800">${t.errBackendTitle}</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">${t.errBackendDesc}</p>
+          ${detail ? `<p class="text-[11px] font-mono text-rose-500 bg-rose-50 rounded-xl px-3 py-2 break-words">${escapeHtml(detail)}</p>` : ''}
+          <button onclick="loadSupervisorPortal()" class="card-press w-full py-2.5 rounded-2xl bg-[#0056D2] text-white text-xs font-bold shadow-sm">
+            ${t.retry}
+          </button>
+        </div>
+      `;
+    }
+
+    function goBack() {
+      window.location.href = 'main-leave.html';
+    }
+  </script>
+</body>
+</html>
