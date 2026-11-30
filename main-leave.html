@@ -143,6 +143,22 @@
           <span class="chev-slot"></span>
         </button>
 
+        <!-- Supervisor Entry (Visible only to authorized supervisors) -->
+        <div id="supervisor-menu-wrap" class="hidden space-y-2 pt-1">
+          <div class="flex items-center justify-between px-1">
+            <h3 id="txt-sup-menu-title" class="text-xs font-bold text-indigo-600 uppercase tracking-wider">เมนูหัวหน้างาน (SUPERVISOR)</h3>
+            <span id="txt-sup-badge" class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-200/70 text-[10px] font-bold">เฉพาะผู้มีสิทธิ์</span>
+          </div>
+          <button onclick="goToSupervisorLeave()" class="card-press w-full text-left bg-gradient-to-r from-indigo-50/90 via-white to-sky-50/80 border border-indigo-200/90 rounded-3xl p-4 shadow-xs hover:border-indigo-400 flex items-center gap-3.5">
+            <div id="icon-sup" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm"></div>
+            <div class="flex-1 min-w-0">
+              <div id="txt-sup-btn-title" class="text-base font-bold text-slate-800">ตรวจสอบวันลาคงเหลือพนักงาน</div>
+              <div id="txt-sup-btn-desc" class="text-xs text-slate-500 mt-0.5 truncate">เช็กโควตาวันลาคงเหลือของพนักงานทุกคน</div>
+            </div>
+            <span class="chev-slot"></span>
+          </button>
+        </div>
+
         <!-- 4. Back to Main Hub -->
         <button onclick="goToMainHub()" class="card-press w-full text-left bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-3xl p-4 shadow-md flex items-center gap-3.5">
           <div id="icon-m4" class="w-11 h-11 rounded-2xl bg-white/10 text-amber-400 flex items-center justify-center shrink-0"></div>
@@ -186,6 +202,10 @@
         btn3Desc: "ดูสถานะอนุมัติ และส่งหลักฐานย้อนหลัง",
         btn4Title: "4. กลับสู่เมนูหลัก",
         btn4Desc: "ย้อนกลับไปเมนูหลักของระบบ AIO-HR",
+        supMenuTitle: "เมนูหัวหน้างาน (SUPERVISOR)",
+        supBadge: "เฉพาะผู้มีสิทธิ์",
+        supBtnTitle: "ตรวจสอบวันลาคงเหลือพนักงาน",
+        supBtnDesc: "เช็กโควตาวันลาคงเหลือของพนักงานทุกคน",
         hrAdviceTitle: "คำแนะนำจากฝ่ายบุคคล (HR)",
         hrAdviceText: "การยื่นใบลาล่วงหน้าต้องดำเนินการอย่างน้อย 3 วันทำการ เพื่อให้ต้นสังกัดสามารถวางแผนงานได้อย่างถูกต้อง"
       },
@@ -208,6 +228,10 @@
         btn3Desc: "Check approval status & upload late documents",
         btn4Title: "4. Back to Main Menu",
         btn4Desc: "Return to AIO-HR main portal",
+        supMenuTitle: "SUPERVISOR MENU",
+        supBadge: "Authorized Only",
+        supBtnTitle: "Check Employee Leave Balances",
+        supBtnDesc: "View remaining leave quotas of all employees",
         hrAdviceTitle: "HR Guidelines",
         hrAdviceText: "Please submit leave requests at least 3 working days in advance so your team can plan accordingly."
       },
@@ -230,6 +254,10 @@
         btn3Desc: "承認ステータスや過去の休暇履歴を確認します",
         btn4Title: "4. メインメニューに戻る",
         btn4Desc: "AIO-HRシステムのメインメニューに戻ります",
+        supMenuTitle: "上長メニュー (SUPERVISOR)",
+        supBadge: "権限者専用",
+        supBtnTitle: "全社員の休暇残日数確認",
+        supBtnDesc: "全従業員の休暇残日数を一覧で確認します",
         hrAdviceTitle: "人事部からのご案内 (HR)",
         hrAdviceText: "業務計画に支障をきたさないよう、休暇申請は少なくとも3営業日前までに手続きを行ってください。"
       }
@@ -267,6 +295,10 @@
       document.getElementById('txt-btn-3-desc').innerText = t.btn3Desc;
       document.getElementById('txt-btn-4-title').innerText = t.btn4Title;
       document.getElementById('txt-btn-4-desc').innerText = t.btn4Desc;
+      document.getElementById('txt-sup-menu-title').innerText = t.supMenuTitle;
+      document.getElementById('txt-sup-badge').innerText = t.supBadge;
+      document.getElementById('txt-sup-btn-title').innerText = t.supBtnTitle;
+      document.getElementById('txt-sup-btn-desc').innerText = t.supBtnDesc;
 
       document.getElementById('txt-hr-advice').innerHTML = `<strong class="block text-sm font-bold mb-0.5">${t.hrAdviceTitle}</strong>${t.hrAdviceText}`;
     }
@@ -282,6 +314,7 @@
       document.getElementById('icon-m1').innerHTML = UI_ICONS.calendar;
       document.getElementById('icon-m2').innerHTML = UI_ICONS.chart;
       document.getElementById('icon-m3').innerHTML = UI_ICONS.history;
+      document.getElementById('icon-sup').innerHTML = UI_ICONS.users;
       document.getElementById('icon-m4').innerHTML = UI_ICONS.home;
       document.getElementById('icon-hr').innerHTML = UI_ICONS.info;
       document.querySelectorAll('.chev-slot').forEach(el => el.innerHTML = UI_ICONS.chevron);
@@ -337,6 +370,10 @@
           if ((data.status || '').toLowerCase() === 'active') {
             document.getElementById('user-status-dot').className = "absolute -bottom-1 -right-1 w-4 h-4 bg-[#06C755] border-2 border-[#0A2A66] rounded-full";
           }
+
+          if (isAuthorizedSupervisor(data)) {
+            document.getElementById('supervisor-menu-wrap').classList.remove('hidden');
+          }
         } else {
           alert(res.message || "ไม่พบข้อมูลพนักงานในระบบ");
         }
@@ -348,6 +385,7 @@
     function goToLeaveTerms() { window.location.href = 'leave-terms.html'; }
     function goToLeaveSum() { window.location.href = 'leave-sum.html'; }
     function goToLeaveHistory() { window.location.href = 'leave-history.html'; }
+    function goToSupervisorLeave() { window.location.href = 'supervisor-leave.html'; }
 
     function goToMainHub() {
       if (typeof liff !== 'undefined' && liff.isInClient()) {
